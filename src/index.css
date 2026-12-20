@@ -98,10 +98,10 @@
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
   }
-  @media (max-width: 767px) {
+  @media (width < 1024px) {
     html {
-      /* Rem-based text tokens need a readable phone baseline. */
-      font-size: 16px;
+      /* Match the phone/tablet shell; respect the user's text size. */
+      font-size: 100%;
     }
   }
   body {
@@ -121,6 +121,26 @@
 }
 
 @layer utilities {
+  @media (width < 1024px) and (max-height: 480px) {
+    /* A fixed header and footer can leave almost no room for fields in
+       landscape or when the keyboard reduces the available viewport. */
+    .short-screen-form[role="dialog"] {
+      display: block;
+      overflow-y: auto;
+    }
+    .short-screen-form[role="dialog"] > .sticky {
+      position: static;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    /* The 14rem activity rail must clear the centered 80rem content. Only
+       shift the shell when the existing right margin can't hold the rail. */
+    .game-shell:has([data-activity-panel="full"]) {
+      padding-right: clamp(0rem, 108rem - 100%, 14rem);
+    }
+  }
+
   .scrollbar-styled {
     scrollbar-width: thin;
     scrollbar-color: rgba(120, 23, 39, 0.85) rgba(30, 21, 26, 0.75);

@@ -131,7 +131,7 @@ export function CustomersTab() {
                 id="country-filter"
                 value={countryFilter}
                 onChange={(e) => setCountryFilter(e.target.value)}
-                className="min-h-11 max-w-full border border-gray-300 rounded-md px-3 py-1 text-sm"
+                className="max-lg:min-h-11 max-w-full border border-gray-300 rounded-md px-3 py-1 text-sm"
               >
                 <option value="">All Countries</option>
                 {availableCountries.map(country => (
@@ -145,7 +145,7 @@ export function CustomersTab() {
               <button
                 onClick={handleToggleCustomers}
                 disabled={isLoadingAllCustomers || isLoadingRelationships}
-                className={`min-h-11 px-3 py-2 text-sm rounded transition-colors ${
+                className={`max-lg:min-h-11 px-3 py-2 text-sm rounded transition-colors ${
                   showAllCustomers 
                     ? 'bg-blue-600 text-white' 
                     : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
@@ -163,7 +163,7 @@ export function CustomersTab() {
           {/* Pagination controls */}
           <div className="flex items-center gap-2 text-sm">
             <button
-              className="min-h-11 min-w-11 px-2 py-1 border rounded disabled:opacity-50"
+              className="max-lg:min-h-11 max-lg:min-w-11 px-2 py-1 border rounded disabled:opacity-50"
               disabled={page <= 1}
               onClick={() => setPage(p => Math.max(1, p - 1))}
             >
@@ -173,7 +173,7 @@ export function CustomersTab() {
               Page {page} / {totalPages}
             </span>
             <button
-              className="min-h-11 min-w-11 px-2 py-1 border rounded disabled:opacity-50"
+              className="max-lg:min-h-11 max-lg:min-w-11 px-2 py-1 border rounded disabled:opacity-50"
               disabled={page >= totalPages}
               onClick={() => setPage(p => Math.min(totalPages, p + 1))}
             >
@@ -184,7 +184,7 @@ export function CustomersTab() {
 
         <div className="md:hidden">
           <label htmlFor="customer-sort" className="text-sm font-medium">Sort customers</label>
-          <select id="customer-sort" className="min-h-11 w-full rounded border px-3" value={sortConfig ? `${sortConfig.key}:${sortConfig.direction}` : ''} onChange={(event) => {
+          <select id="customer-sort" className="max-lg:min-h-11 w-full rounded border px-3" value={sortConfig ? `${sortConfig.key}:${sortConfig.direction}` : ''} onChange={(event) => {
             const [key, direction] = event.target.value.split(':');
             setSortConfig(key ? { key: key as keyof Customer, direction: direction as 'asc' | 'desc' } : null);
           }}>
@@ -197,16 +197,16 @@ export function CustomersTab() {
         {/* Customers table */}
         {pagedCustomers.length > 0 ? (
           <div className="overflow-x-auto">
-            <Table className="block md:table [&_tbody]:block md:[&_tbody]:table-row-group [&_tbody_tr]:mb-3 [&_tbody_tr]:block [&_tbody_tr]:rounded-lg [&_tbody_tr]:border md:[&_tbody_tr]:table-row md:[&_tbody_tr]:border-x-0 [&_td]:grid [&_td]:gap-1 [&_td]:px-3 [&_td]:py-2 md:[&_td]:table-cell">
+            <Table className="max-md:block max-md:[&_tbody]:block max-md:[&_tbody_tr]:mb-3 max-md:[&_tbody_tr]:block max-md:[&_tbody_tr]:rounded-lg max-md:[&_tbody_tr]:border max-md:[&_td]:grid max-md:[&_td]:gap-1 max-md:[&_td]:px-3 max-md:[&_td]:py-2">
               <TableHeader className="hidden md:table-header-group">
                 <TableRow>
-                  <TableHead><button type="button" className="min-h-11 text-left hover:bg-gray-50" onClick={() => handleSort('country')}>{'Country'}{getSortIndicator('country')}</button></TableHead>
-                  <TableHead><button type="button" className="min-h-11 text-left hover:bg-gray-50" onClick={() => handleSort('name')}>{'Name'}{getSortIndicator('name')}</button></TableHead>
-                  <TableHead><button type="button" className="min-h-11 text-left hover:bg-gray-50" onClick={() => handleSort('customerType')}>{'Type'}{getSortIndicator('customerType')}</button></TableHead>
-                  <TableHead><button type="button" className="min-h-11 text-left hover:bg-gray-50" onClick={() => handleSort('marketShare')}>{'Market Share'}{getSortIndicator('marketShare')}</button></TableHead>
-                  <TableHead><button type="button" className="min-h-11 text-left hover:bg-gray-50" onClick={() => handleSort('purchasingPower')}>{'Purchasing Power'}{getSortIndicator('purchasingPower')}</button></TableHead>
-                  <TableHead><button type="button" className="min-h-11 text-left hover:bg-gray-50" onClick={() => handleSort('wineTradition')}>{'Wine Tradition'}{getSortIndicator('wineTradition')}</button></TableHead>
-                  <TableHead><button type="button" className="min-h-11 text-left hover:bg-gray-50" onClick={() => handleSort('relationship')}>{'Relationship'}{getSortIndicator('relationship')}</button></TableHead>
+                  <TableHead><button type="button" className="max-lg:min-h-11 text-left hover:bg-gray-50" onClick={() => handleSort('country')}>{'Country'}{getSortIndicator('country')}</button></TableHead>
+                  <TableHead><button type="button" className="max-lg:min-h-11 text-left hover:bg-gray-50" onClick={() => handleSort('name')}>{'Name'}{getSortIndicator('name')}</button></TableHead>
+                  <TableHead><button type="button" className="max-lg:min-h-11 text-left hover:bg-gray-50" onClick={() => handleSort('customerType')}>{'Type'}{getSortIndicator('customerType')}</button></TableHead>
+                  <TableHead><button type="button" className="max-lg:min-h-11 text-left hover:bg-gray-50" onClick={() => handleSort('marketShare')}>{'Market Share'}{getSortIndicator('marketShare')}</button></TableHead>
+                  <TableHead><button type="button" className="max-lg:min-h-11 text-left hover:bg-gray-50" onClick={() => handleSort('purchasingPower')}>{'Purchasing Power'}{getSortIndicator('purchasingPower')}</button></TableHead>
+                  <TableHead><button type="button" className="max-lg:min-h-11 text-left hover:bg-gray-50" onClick={() => handleSort('wineTradition')}>{'Wine Tradition'}{getSortIndicator('wineTradition')}</button></TableHead>
+                  <TableHead><button type="button" className="max-lg:min-h-11 text-left hover:bg-gray-50" onClick={() => handleSort('relationship')}>{'Relationship'}{getSortIndicator('relationship')}</button></TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -239,10 +239,7 @@ export function CustomersTab() {
                               </div>
                             ) : (
                               <div className="text-xs text-gray-500">
-                                {computedRelationships[getCustomerKey(customer.id)] ?
-                                  'Click to load detailed breakdown...' :
-                                  'Loading relationship data...'
-                                }
+                                Loading relationship data...
                               </div>
                             )}
                           </div>
@@ -253,7 +250,7 @@ export function CustomersTab() {
                         className="max-w-md"
                         variant="panel"
                         density="compact"
-                        onClick={() => {
+                        onOpen={() => {
                           const customerKey = getCustomerKey(customer.id);
                           if (!relationshipBreakdowns[customerKey]) {
                             loadRelationshipBreakdown(customer);

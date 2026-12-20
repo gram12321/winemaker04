@@ -260,16 +260,16 @@ export const WineModal: React.FC<WineModalProps> = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="flex w-[calc(100%-1rem)] min-w-0 max-w-6xl max-h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-1rem)] flex-col gap-0 p-0 overflow-hidden scrollbar-styled">
+      <DialogContent className="flex w-[calc(100%-1rem)] min-w-0 max-w-6xl max-h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-1rem)] md:max-h-[90vh] flex-col gap-0 p-0 overflow-hidden md:block md:overflow-y-auto scrollbar-styled">
         {/* Header with wine image */}
         <div
-          className="min-h-32 shrink-0 bg-cover bg-center relative"
+          className="min-h-32 md:h-32 md:min-h-0 shrink-0 bg-cover bg-center relative"
           style={{
             backgroundImage: "url('https://images.unsplash.com/photo-1506377247377-2a5b3b417ebb?w=1200&h=300&fit=crop')",
           }}
         >
           <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
-          <div className="relative p-4 pt-12 flex flex-wrap gap-2 items-end justify-between">
+          <div className="relative p-4 pt-12 flex flex-wrap gap-2 items-end justify-between md:absolute md:bottom-0 md:left-0 md:right-0 md:pt-4 md:flex-nowrap md:gap-0">
             <div className="min-w-0 max-w-full flex-1">
               <div className="min-w-0 break-words text-white text-lg font-semibold flex items-center gap-2">
                 <Wine className="h-5 w-5" />
@@ -294,7 +294,7 @@ export const WineModal: React.FC<WineModalProps> = ({
           </div>
         </div>
 
-        <div className="min-h-0 overflow-y-auto overscroll-contain p-4 scrollbar-styled">
+        <div className="min-h-0 overflow-y-auto md:overflow-visible overscroll-contain p-4 scrollbar-styled">
           <DialogHeader>
             <DialogTitle className="text-base">Wine Details</DialogTitle>
             <DialogDescription className="text-xs">
@@ -304,28 +304,28 @@ export const WineModal: React.FC<WineModalProps> = ({
 
           {/* Tabbed Interface */}
           <Tabs value={activeTab} onValueChange={setActiveTab} className="mt-4">
-            <TabsList className="grid h-auto w-full grid-cols-2 gap-1 sm:grid-cols-3 lg:grid-cols-6">
-              <TabsTrigger value="overview" className="flex min-h-11 items-center justify-center gap-1">
+            <TabsList className="grid h-auto w-full grid-cols-2 gap-1 sm:grid-cols-3 lg:h-9 lg:grid-cols-6 lg:gap-0">
+              <TabsTrigger value="overview" className="flex max-lg:min-h-11 items-center justify-center gap-1">
                 <BarChart3 className="h-3 w-3" />
                 Overview
               </TabsTrigger>
-              <TabsTrigger value="quality" className="flex min-h-11 items-center justify-center gap-1">
+              <TabsTrigger value="quality" className="flex max-lg:min-h-11 items-center justify-center gap-1">
                 <Award className="h-3 w-3" />
                 Land Value
               </TabsTrigger>
-              <TabsTrigger value="structure" className="flex min-h-11 items-center justify-center gap-1">
+              <TabsTrigger value="structure" className="flex max-lg:min-h-11 items-center justify-center gap-1">
                 <TrendingUp className="h-3 w-3" />
                 Structure
               </TabsTrigger>
-              <TabsTrigger value="features" className="flex min-h-11 items-center justify-center gap-1">
+              <TabsTrigger value="features" className="flex max-lg:min-h-11 items-center justify-center gap-1">
                 <AlertTriangle className="h-3 w-3" />
                 Features
               </TabsTrigger>
-              <TabsTrigger value="taste" className="flex min-h-11 items-center justify-center gap-1">
+              <TabsTrigger value="taste" className="flex max-lg:min-h-11 items-center justify-center gap-1">
                 <Radar className="h-3 w-3" />
                 Taste
               </TabsTrigger>
-              <TabsTrigger value="origins" className="flex min-h-11 items-center justify-center gap-1">
+              <TabsTrigger value="origins" className="flex max-lg:min-h-11 items-center justify-center gap-1">
                 <BarChart3 className="h-3 w-3" />
                 Origins
               </TabsTrigger>
@@ -343,20 +343,20 @@ export const WineModal: React.FC<WineModalProps> = ({
                       </CardTitle>
                     </CardHeader>
                     <CardContent className="min-w-0 break-words py-3 text-sm space-y-2">
-                      <div className="flex flex-wrap justify-between gap-x-3 gap-y-1">
+                      <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 md:flex-nowrap md:gap-0">
                         <span className="text-muted-foreground">Quantity:</span>
                         <span className="font-medium">{wineBatch.quantity} {wineBatch.state === 'bottled' ? 'bottles' : 'kg'}</span>
                       </div>
-                      <div className="flex flex-wrap justify-between gap-x-3 gap-y-1">
+                      <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 md:flex-nowrap md:gap-0">
                         <span className="text-muted-foreground">State:</span>
                         <span className="font-medium capitalize">{wineBatch.state.replace('_', ' ')}</span>
                       </div>
-                      <div className="flex flex-wrap justify-between gap-x-3 gap-y-1">
+                      <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 md:flex-nowrap md:gap-0">
                         <span className="text-muted-foreground">Vintage age:</span>
                         <span className="font-medium">{weeksSinceHarvest} weeks (since harvest)</span>
                       </div>
                       {wineBatch.state === 'bottled' && (
-                        <div className="flex flex-wrap justify-between gap-x-3 gap-y-1">
+                        <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 md:flex-nowrap md:gap-0">
                           <span className="text-muted-foreground">Bottle age:</span>
                           <span className="font-medium">{wineBatch.agingProgress ?? 0} weeks (in bottle)</span>
                         </div>
@@ -371,7 +371,7 @@ export const WineModal: React.FC<WineModalProps> = ({
                       </CardTitle>
                     </CardHeader>
                     <CardContent className="min-w-0 break-words py-3 text-sm space-y-3">
-                      <div className="flex flex-wrap justify-between gap-x-3 gap-y-1">
+                      <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 md:flex-nowrap md:gap-0">
                         <span className="text-muted-foreground">Wine Score:</span>
                         <UnifiedTooltip
                           content={
@@ -409,7 +409,7 @@ export const WineModal: React.FC<WineModalProps> = ({
                         </UnifiedTooltip>
                       </div>
                       
-                      <div className="flex flex-wrap justify-between gap-x-3 gap-y-1">
+                      <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 md:flex-nowrap md:gap-0">
                         <span className="text-muted-foreground">Structure:</span>
                         <UnifiedTooltip
                           content={
@@ -447,7 +447,7 @@ export const WineModal: React.FC<WineModalProps> = ({
                         </UnifiedTooltip>
                       </div>
                       
-                      <div className="flex flex-wrap justify-between gap-x-3 gap-y-1">
+                      <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 md:flex-nowrap md:gap-0">
                         <span className="text-muted-foreground">Taste Quality:</span>
                         <UnifiedTooltip
                           content={
@@ -485,7 +485,7 @@ export const WineModal: React.FC<WineModalProps> = ({
                         </UnifiedTooltip>
                       </div>
 
-                      <div className="flex flex-wrap justify-between gap-x-3 gap-y-1">
+                      <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 md:flex-nowrap md:gap-0">
                         <span className="text-muted-foreground">Land Value Modifier:</span>
                         <div className="text-right">
                           <div className={`font-medium ${getColorClass(landValueModifier)}`}>
@@ -504,20 +504,20 @@ export const WineModal: React.FC<WineModalProps> = ({
                       </CardTitle>
                     </CardHeader>
                     <CardContent className="min-w-0 break-words py-3 text-sm space-y-2">
-                      <div className="flex flex-wrap justify-between gap-x-3 gap-y-1">
+                      <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 md:flex-nowrap md:gap-0">
                         <span className="text-muted-foreground">Name:</span>
                         <span className="font-medium">{wineBatch.vineyardName}</span>
                       </div>
                       {vineyard && (
                         <>
-                          <div className="flex flex-wrap justify-between gap-x-3 gap-y-1">
+                          <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 md:flex-nowrap md:gap-0">
                             <span className="text-muted-foreground">Location:</span>
-                            <div className="flex min-h-11 items-center justify-center gap-1">
+                            <div className="flex max-lg:min-h-11 items-center justify-center gap-1">
                               <span className={getFlagIcon(vineyard.country)} />
                               <span className="font-medium">{vineyard.region}</span>
                             </div>
                           </div>
-                          <div className="flex flex-wrap justify-between gap-x-3 gap-y-1">
+                          <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 md:flex-nowrap md:gap-0">
                             <span className="text-muted-foreground">Size:</span>
                             <span className="font-medium">{vineyard.hectares} ha</span>
                           </div>
@@ -572,26 +572,26 @@ export const WineModal: React.FC<WineModalProps> = ({
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="min-w-0 break-words py-3 text-sm space-y-2">
-                    <div className="flex flex-wrap justify-between gap-x-3 gap-y-1">
+                    <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 md:flex-nowrap md:gap-0">
                       <span className="text-muted-foreground">Current estimate:</span>
                       <span className="font-medium text-gray-900">
                         {formatNumber(estimatedPriceBreakdown.finalPrice, { currency: true, decimals: 2 })}
                       </span>
                     </div>
-                    <div className="flex flex-wrap justify-between gap-x-3 gap-y-1">
+                    <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 md:flex-nowrap md:gap-0">
                       <span className="text-muted-foreground">Score curve multiplier:</span>
                       <span className="font-medium">
                         {formatNumber(estimatedPriceBreakdown.wineScoreMultiplier, { decimals: 2, forceDecimals: true })}x
                       </span>
                     </div>
-                    <div className="flex flex-wrap justify-between gap-x-3 gap-y-1">
+                    <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 md:flex-nowrap md:gap-0">
                       <span className="text-muted-foreground">Land value multiplier:</span>
                       <span className="font-medium">
                         {formatNumber(estimatedPriceBreakdown.landValuePriceMultiplier, { decimals: 2, forceDecimals: true })}x
                       </span>
                     </div>
                     {hasFeatureMultiplier && (
-                      <div className="flex flex-wrap justify-between gap-x-3 gap-y-1">
+                      <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 md:flex-nowrap md:gap-0">
                         <span className="text-muted-foreground">Feature multiplier:</span>
                         <span className="font-medium">
                           {formatNumber(estimatedPriceBreakdown.featurePriceMultiplier, { decimals: 2, forceDecimals: true })}x
@@ -599,7 +599,7 @@ export const WineModal: React.FC<WineModalProps> = ({
                       </div>
                     )}
                     {hasCompanyPrestigeMultiplier && (
-                      <div className="flex flex-wrap justify-between gap-x-3 gap-y-1">
+                      <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 md:flex-nowrap md:gap-0">
                         <span className="text-muted-foreground">Company prestige:</span>
                         <span className="font-medium">
                           {formatNumber(estimatedPriceBreakdown.companyPrestigeMultiplier, { decimals: 2, forceDecimals: true })}x
@@ -607,7 +607,7 @@ export const WineModal: React.FC<WineModalProps> = ({
                       </div>
                     )}
                     {hasVineyardPrestigeMultiplier && (
-                      <div className="flex flex-wrap justify-between gap-x-3 gap-y-1">
+                      <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 md:flex-nowrap md:gap-0">
                         <span className="text-muted-foreground">Vineyard prestige:</span>
                         <span className="font-medium">
                           {formatNumber(estimatedPriceBreakdown.vineyardPrestigeMultiplier, { decimals: 2, forceDecimals: true })}x
@@ -882,23 +882,23 @@ export const WineModal: React.FC<WineModalProps> = ({
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="min-w-0 break-words py-3 text-sm space-y-2">
-                    <div className="flex flex-wrap justify-between gap-x-3 gap-y-1">
+                    <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 md:flex-nowrap md:gap-0">
                       <span className="text-muted-foreground">Grape:</span>
                       <span className="font-medium">{wineBatch.grape}</span>
                     </div>
-                    <div className="flex flex-wrap justify-between gap-x-3 gap-y-1">
+                    <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 md:flex-nowrap md:gap-0">
                       <span className="text-muted-foreground">Color:</span>
                       <span className="font-medium capitalize">{wineBatch.grapeColor}</span>
                     </div>
-                    <div className="flex flex-wrap justify-between gap-x-3 gap-y-1">
+                    <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 md:flex-nowrap md:gap-0">
                       <span className="text-muted-foreground">Natural Yield:</span>
                       <span className="font-medium">{formatNumber(wineBatch.naturalYield * 100, { smartDecimals: true })}%</span>
                     </div>
-                    <div className="flex flex-wrap justify-between gap-x-3 gap-y-1">
+                    <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 md:flex-nowrap md:gap-0">
                       <span className="text-muted-foreground">Fragile:</span>
                       <span className="font-medium">{formatNumber(wineBatch.fragile * 100, { smartDecimals: true })}%</span>
                     </div>
-                    <div className="flex flex-wrap justify-between gap-x-3 gap-y-1">
+                    <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 md:flex-nowrap md:gap-0">
                       <span className="text-muted-foreground">Prone to Oxidation:</span>
                       <span className="font-medium">{formatNumber(wineBatch.proneToOxidation * 100, { smartDecimals: true })}%</span>
                     </div>
@@ -913,19 +913,19 @@ export const WineModal: React.FC<WineModalProps> = ({
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="min-w-0 break-words py-3 text-sm space-y-2">
-                    <div className="flex flex-wrap justify-between gap-x-3 gap-y-1">
+                    <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 md:flex-nowrap md:gap-0">
                       <span className="text-muted-foreground">Start Date:</span>
                       <span className="font-medium">
                         Week {wineBatch.harvestStartDate.week}, {wineBatch.harvestStartDate.season} {wineBatch.harvestStartDate.year}
                       </span>
                     </div>
-                    <div className="flex flex-wrap justify-between gap-x-3 gap-y-1">
+                    <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 md:flex-nowrap md:gap-0">
                       <span className="text-muted-foreground">End Date:</span>
                       <span className="font-medium">
                         Week {wineBatch.harvestEndDate.week}, {wineBatch.harvestEndDate.season} {wineBatch.harvestEndDate.year}
                       </span>
                     </div>
-                    <div className="flex flex-wrap justify-between gap-x-3 gap-y-1">
+                    <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 md:flex-nowrap md:gap-0">
                       <span className="text-muted-foreground">Vintage age:</span>
                       <span className="font-medium">{weeksSinceHarvest} weeks</span>
                     </div>

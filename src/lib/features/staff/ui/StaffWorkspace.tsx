@@ -10,7 +10,7 @@ import { calculateTotalWeeklyWages, getWageColorClass } from '../services/wageCa
 import { formatNumber, EMOJI_OPTIONS, getColorClass } from '@/lib/utils';
 import { getSkillLevelInfo, SPECIALIZED_ROLES } from '@/lib/constants/staffConstants';
 import { WEEKS_PER_MONTH } from '@/lib/constants/timeConstants';
-import { Button, Badge, Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger, Label, Input } from '@/components/ui';
+import { Button, Badge, Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger, DialogClose, Label, Input } from '@/components/ui';
 import StaffModal from './StaffModal';
 import { StaffSkillBarsList } from './StaffSkillBar';
 import { Users, Search, Edit3, Plus, Check, X } from 'lucide-react';
@@ -26,17 +26,15 @@ const createEmptyTeamData = () => ({ name: '', description: '', icon: '👥', de
 type TeamDraft = ReturnType<typeof createEmptyTeamData>;
 
 interface TeamIconPickerProps {
-  open: boolean;
   value: string;
-  onOpenChange(open: boolean): void;
   onSelect(icon: string): void;
 }
 
-function TeamIconPicker({ open, value, onOpenChange, onSelect }: TeamIconPickerProps) {
+function TeamIconPicker({ value, onSelect }: TeamIconPickerProps) {
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog>
       <DialogTrigger asChild>
-        <Button variant="outline" size="sm" aria-label="Choose team icon" className="min-h-11 min-w-11 text-2xl p-1">{value}</Button>
+        <Button variant="outline" size="sm" aria-label="Choose team icon" className="max-lg:min-h-11 max-lg:min-w-11 text-2xl p-1">{value}</Button>
       </DialogTrigger>
       <DialogContent className="max-w-md">
         <DialogHeader>
@@ -45,9 +43,11 @@ function TeamIconPicker({ open, value, onOpenChange, onSelect }: TeamIconPickerP
         </DialogHeader>
         <div className="grid grid-cols-4 sm:grid-cols-6 gap-2">
           {EMOJI_OPTIONS.map(emoji => (
-            <Button key={emoji} variant="outline" size="sm" aria-label={`Select team icon ${emoji}`} className="min-h-11 min-w-11 text-2xl p-2" onClick={() => onSelect(emoji)}>
-              {emoji}
-            </Button>
+            <DialogClose key={emoji} asChild>
+              <Button variant="outline" size="sm" aria-label={`Select team icon ${emoji}`} className="max-lg:min-h-11 max-lg:min-w-11 text-2xl p-2" onClick={() => onSelect(emoji)}>
+                {emoji}
+              </Button>
+            </DialogClose>
           ))}
         </div>
       </DialogContent>
@@ -56,18 +56,16 @@ function TeamIconPicker({ open, value, onOpenChange, onSelect }: TeamIconPickerP
 }
 
 interface TeamTaskTypePickerProps {
-  open: boolean;
   selectedTaskTypes: string[];
-  onOpenChange(open: boolean): void;
   onSelect(taskType: string): void;
   getDisplayName(taskType: string): string;
 }
 
-function TeamTaskTypePicker({ open, selectedTaskTypes, onOpenChange, onSelect, getDisplayName }: TeamTaskTypePickerProps) {
+function TeamTaskTypePicker({ selectedTaskTypes, onSelect, getDisplayName }: TeamTaskTypePickerProps) {
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog>
       <DialogTrigger asChild>
-        <Button variant="outline" size="sm" aria-label="Choose default task types" className="h-11 w-11 p-0"><Edit3 className="h-3 w-3" /></Button>
+        <Button variant="outline" size="sm" aria-label="Choose default task types" className="max-lg:h-11 max-lg:w-11 p-0 lg:h-6 lg:w-6"><Edit3 className="h-3 w-3" /></Button>
       </DialogTrigger>
       <DialogContent className="max-w-md">
         <DialogHeader>
@@ -79,9 +77,11 @@ function TeamTaskTypePicker({ open, selectedTaskTypes, onOpenChange, onSelect, g
             const taskType = category.toLowerCase();
             const selected = selectedTaskTypes.includes(taskType);
             return (
-              <Button key={taskType} variant={selected ? 'default' : 'outline'} size="sm" className="min-h-11 h-auto whitespace-normal justify-start" onClick={() => onSelect(taskType)} disabled={selected}>
-                {getDisplayName(taskType)}
-              </Button>
+              <DialogClose key={taskType} asChild>
+                <Button variant={selected ? 'default' : 'outline'} size="sm" className="max-lg:min-h-11 max-lg:h-auto whitespace-normal justify-start" onClick={() => onSelect(taskType)} disabled={selected}>
+                  {getDisplayName(taskType)}
+                </Button>
+              </DialogClose>
             );
           })}
         </div>
@@ -99,10 +99,8 @@ export const StaffPage: React.FC<StaffPageProps> = ({ title, activity }) => {
   const [staffForTeamAssignment, setStaffForTeamAssignment] = useState<StaffRecord | null>(null);
 
   const [isCreatingNewTeam, setIsCreatingNewTeam] = useState(false);
-  const [editingField, setEditingField] = useState<'name' | 'description' | 'icon' | null>(null);
+  const [editingField, setEditingField] = useState<'name' | 'description' | null>(null);
   const [tempValue, setTempValue] = useState('');
-  const [showEmojiPicker, setShowEmojiPicker] = useState(false);
-  const [showTaskTypePicker, setShowTaskTypePicker] = useState(false);
   const [newTeamData, setNewTeamData] = useState(createEmptyTeamData);
 
   const { staff: gameStaff, teams: gameTeams } = useGameState();
@@ -203,7 +201,7 @@ export const StaffPage: React.FC<StaffPageProps> = ({ title, activity }) => {
     }));
   };
 
-  const handleStartEdit = (field: 'name' | 'description' | 'icon', currentValue: string) => {
+  const handleStartEdit = (field: 'name' | 'description', currentValue: string) => {
     setEditingField(field);
     setTempValue(currentValue);
   };
@@ -227,14 +225,9 @@ export const StaffPage: React.FC<StaffPageProps> = ({ title, activity }) => {
     setTempValue('');
   };
 
-  const handleEmojiSelect = (emoji: string): void => {
-    if (editingField === 'icon') {
-      setTempValue(emoji);
-      setShowEmojiPicker(false);
-    } else {
-      handleNewTeamDataUpdate('icon', emoji);
-      setShowEmojiPicker(false);
-    }
+  const handleTeamFilter = (teamId: string) => {
+    if (teamId !== selectedTeamFilter) handleCancelEdit();
+    setSelectedTeamFilter(teamId);
   };
 
   const handleTaskTypeSelect = (taskType: string) => {
@@ -243,7 +236,6 @@ export const StaffPage: React.FC<StaffPageProps> = ({ title, activity }) => {
         handleNewTeamDataUpdate('defaultTaskTypes', [...newTeamData.defaultTaskTypes, taskType]);
       }
     }
-    setShowTaskTypePicker(false);
   };
 
   const handleTaskTypeRemove = (taskType: string) => {
@@ -259,7 +251,7 @@ export const StaffPage: React.FC<StaffPageProps> = ({ title, activity }) => {
     if (team && window.confirm(`Are you sure you want to delete the team "${team.name}"? All staff members will be unassigned from this team.`)) {
       await removeTeam(teamId);
       if (selectedTeamFilter === teamId) {
-        setSelectedTeamFilter('all');
+        handleTeamFilter('all');
       }
     }
   };
@@ -334,6 +326,7 @@ export const StaffPage: React.FC<StaffPageProps> = ({ title, activity }) => {
             <Button
               onClick={handleStartCreatingTeam}
               disabled={isCreatingNewTeam}
+              className="max-lg:min-h-11"
               size="sm"
               variant="outline"
             >
@@ -342,7 +335,7 @@ export const StaffPage: React.FC<StaffPageProps> = ({ title, activity }) => {
             </Button>
             <Button
               onClick={() => setShowSearchModal(true)}
-              className="bg-blue-600 hover:bg-blue-700 text-white"
+              className="bg-blue-600 hover:bg-blue-700 text-white max-lg:min-h-11 max-lg:h-auto max-lg:whitespace-normal"
             >
               <Search className="mr-2 h-4 w-4" />
               Search for Staff
@@ -350,14 +343,14 @@ export const StaffPage: React.FC<StaffPageProps> = ({ title, activity }) => {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 lg:flex-nowrap">
           <Label className="text-sm font-medium">Filter by Team:</Label>
           <div className="flex flex-wrap gap-2">
             <Button
               variant={selectedTeamFilter === 'all' ? 'default' : 'outline'}
               size="sm"
-              onClick={() => setSelectedTeamFilter('all')}
-              className="min-h-11 text-xs"
+              onClick={() => handleTeamFilter('all')}
+              className="max-lg:min-h-11 text-xs"
             >
               All Teams ({allStaff.length})
             </Button>
@@ -366,8 +359,8 @@ export const StaffPage: React.FC<StaffPageProps> = ({ title, activity }) => {
                 key={team.id}
                 variant={selectedTeamFilter === team.id ? 'default' : 'outline'}
                 size="sm"
-                onClick={() => setSelectedTeamFilter(team.id)}
-                className="min-h-11 h-auto whitespace-normal text-xs flex items-center gap-1"
+                onClick={() => handleTeamFilter(team.id)}
+                className="max-lg:min-h-11 max-lg:h-auto whitespace-normal text-xs flex items-center gap-1 [overflow-wrap:anywhere]"
               >
                 <span>{team.icon}</span>
                 {team.name} ({allStaff.filter(s => (s.teamIds || []).includes(team.id)).length})
@@ -381,10 +374,10 @@ export const StaffPage: React.FC<StaffPageProps> = ({ title, activity }) => {
             <div className="flex items-center justify-between">
               <h4 className="text-md font-medium text-gray-900">Create New Team</h4>
               <div className="flex flex-wrap gap-2">
-                <Button size="sm" aria-label="Save new team" className="min-h-11 min-w-11" onClick={handleSaveNewTeam} disabled={!newTeamData.name.trim()}>
+                <Button size="sm" aria-label="Save new team" className="max-lg:min-h-11 max-lg:min-w-11" onClick={handleSaveNewTeam} disabled={!newTeamData.name.trim()}>
                   <Check className="h-4 w-4" />
                 </Button>
-                <Button size="sm" variant="outline" aria-label="Cancel new team" className="min-h-11 min-w-11" onClick={handleCancelNewTeam}>
+                <Button size="sm" variant="outline" aria-label="Cancel new team" className="max-lg:min-h-11 max-lg:min-w-11" onClick={handleCancelNewTeam}>
                   <X className="h-4 w-4" />
                 </Button>
               </div>
@@ -392,15 +385,14 @@ export const StaffPage: React.FC<StaffPageProps> = ({ title, activity }) => {
 
             <div className="flex flex-wrap items-center gap-2 mb-1">
               <TeamIconPicker
-                open={showEmojiPicker}
                 value={newTeamData.icon}
-                onOpenChange={setShowEmojiPicker}
-                onSelect={handleEmojiSelect}
+                onSelect={emoji => handleNewTeamDataUpdate('icon', emoji)}
               />
 
               <Input
                 value={newTeamData.name}
                 onChange={(e) => handleNewTeamDataUpdate('name', e.target.value)}
+                aria-label="Team name"
                 placeholder="Team Name"
                 className="text-lg font-semibold"
                 autoFocus
@@ -410,6 +402,7 @@ export const StaffPage: React.FC<StaffPageProps> = ({ title, activity }) => {
             <Input
               value={newTeamData.description}
               onChange={(e) => handleNewTeamDataUpdate('description', e.target.value)}
+              aria-label="Team description"
               placeholder="Team Description"
               className="text-sm"
             />
@@ -418,9 +411,7 @@ export const StaffPage: React.FC<StaffPageProps> = ({ title, activity }) => {
               <div className="flex items-center gap-2 mb-2">
                 <Label className="font-medium">Default Task Types:</Label>
                 <TeamTaskTypePicker
-                  open={showTaskTypePicker}
                   selectedTaskTypes={newTeamData.defaultTaskTypes}
-                  onOpenChange={setShowTaskTypePicker}
                   onSelect={handleTaskTypeSelect}
                   getDisplayName={activity.catalog.getTaskTypeDisplayName}
                 />
@@ -430,7 +421,7 @@ export const StaffPage: React.FC<StaffPageProps> = ({ title, activity }) => {
                   <Button type="button"
                     key={taskType}
                     variant="outline"
-                    className="min-h-11 text-xs cursor-pointer hover:bg-red-100"
+                    className="max-lg:min-h-11 text-xs cursor-pointer hover:bg-red-100"
                     onClick={() => handleTaskTypeRemove(taskType)}
                   >
                     {activity.catalog.getTaskTypeDisplayName(taskType)} ×
@@ -452,25 +443,15 @@ export const StaffPage: React.FC<StaffPageProps> = ({ title, activity }) => {
                   <div className="flex flex-col gap-3 sm:flex-row sm:justify-between sm:items-start">
                     <div className="flex-1">
                       <div className="flex flex-wrap items-center gap-2 mb-1">
-                        {editingField === 'icon' && editingField ? (
-                          <TeamIconPicker
-                            open={showEmojiPicker}
-                            value={tempValue}
-                            onOpenChange={setShowEmojiPicker}
-                            onSelect={handleEmojiSelect}
-                          />
-                        ) : (
-                          <span
-                            className="text-2xl cursor-pointer hover:bg-gray-100 rounded p-1"
-                            onClick={() => handleStartEdit('icon', team.icon || '👥')}
-                          >
-                            {team.icon}
-                          </span>
-                        )}
+                        <TeamIconPicker
+                          value={team.icon || '👥'}
+                          onSelect={icon => void updateTeam(toStaffTeam({ ...team, icon }))}
+                        />
 
                         {editingField === 'name' ? (
                           <div className="flex flex-wrap items-center gap-2">
                             <Input
+                              aria-label={`Team ${editingField}`}
                               value={tempValue}
                               onChange={(e) => setTempValue(e.target.value)}
                               className="text-lg font-semibold"
@@ -480,19 +461,22 @@ export const StaffPage: React.FC<StaffPageProps> = ({ title, activity }) => {
                                 if (e.key === 'Escape') handleCancelEdit();
                               }}
                             />
-                            <Button size="sm" aria-label="Save team changes" className="min-h-11 min-w-11" onClick={() => handleSaveEdit(team.id)}>
+                            <Button size="sm" aria-label="Save team changes" className="max-lg:min-h-11 max-lg:min-w-11" onClick={() => handleSaveEdit(team.id)}>
                               <Check className="h-4 w-4" />
                             </Button>
-                            <Button size="sm" variant="outline" aria-label="Cancel team changes" className="min-h-11 min-w-11" onClick={handleCancelEdit}>
+                            <Button size="sm" variant="outline" aria-label="Cancel team changes" className="max-lg:min-h-11 max-lg:min-w-11" onClick={handleCancelEdit}>
                               <X className="h-4 w-4" />
                             </Button>
                           </div>
                         ) : (
-                          <h4
-                            className="text-lg font-semibold cursor-pointer hover:bg-gray-100 rounded p-1"
-                            onClick={() => handleStartEdit('name', team.name)}
-                          >
-                            {team.name}
+                          <h4 className="min-w-0 text-lg font-semibold">
+                            <button
+                              type="button" className="rounded p-1 text-left hover:bg-gray-100 max-lg:min-h-11 [overflow-wrap:anywhere]"
+                              aria-label={`Edit team name: ${team.name}`}
+                              onClick={() => handleStartEdit('name', team.name)}
+                            >
+                              {team.name}
+                            </button>
                           </h4>
                         )}
                       </div>
@@ -500,6 +484,7 @@ export const StaffPage: React.FC<StaffPageProps> = ({ title, activity }) => {
                       {editingField === 'description' ? (
                         <div className="flex flex-wrap items-center gap-2">
                           <Input
+                            aria-label={`Team ${editingField}`}
                             value={tempValue}
                             onChange={(e) => setTempValue(e.target.value)}
                             className="text-sm"
@@ -509,27 +494,28 @@ export const StaffPage: React.FC<StaffPageProps> = ({ title, activity }) => {
                               if (e.key === 'Escape') handleCancelEdit();
                             }}
                           />
-                          <Button size="sm" aria-label="Save team changes" className="min-h-11 min-w-11" onClick={() => handleSaveEdit(team.id)}>
+                          <Button size="sm" aria-label="Save team changes" className="max-lg:min-h-11 max-lg:min-w-11" onClick={() => handleSaveEdit(team.id)}>
                             <Check className="h-4 w-4" />
                           </Button>
-                          <Button size="sm" variant="outline" aria-label="Cancel team changes" className="min-h-11 min-w-11" onClick={handleCancelEdit}>
+                          <Button size="sm" variant="outline" aria-label="Cancel team changes" className="max-lg:min-h-11 max-lg:min-w-11" onClick={handleCancelEdit}>
                             <X className="h-4 w-4" />
                           </Button>
                         </div>
                       ) : (
-                        <p
-                          className="text-sm text-gray-600 cursor-pointer hover:bg-gray-100 rounded p-1"
+                        <button
+                          type="button" className="rounded p-1 text-left text-sm text-gray-600 hover:bg-gray-100 max-lg:min-h-11 [overflow-wrap:anywhere]"
+                          aria-label={`Edit team description: ${team.description}`}
                           onClick={() => handleStartEdit('description', team.description)}
                         >
-                          {team.description}
-                        </p>
+                          {team.description || 'Add description'}
+                        </button>
                       )}
                     </div>
 
                     <Button
                       variant="outline"
                       size="sm"
-                      aria-label={`Delete team ${team.name}`} className="min-h-11 min-w-11 text-red-600 hover:text-red-700"
+                      aria-label={`Delete team ${team.name}`} className="max-lg:min-h-11 max-lg:min-w-11 text-red-600 hover:text-red-700"
                       onClick={() => handleDeleteTeam(team.id)}
                     >
                       <X className="h-4 w-4" />
@@ -540,9 +526,7 @@ export const StaffPage: React.FC<StaffPageProps> = ({ title, activity }) => {
                     <div className="flex items-center gap-2 mb-2">
                       <Label className="font-medium">Default Task Types:</Label>
                       <TeamTaskTypePicker
-                        open={showTaskTypePicker}
                         selectedTaskTypes={team.defaultTaskTypes}
-                        onOpenChange={setShowTaskTypePicker}
                         onSelect={async taskType => {
                           const updatedTeam = {
                             ...team,
@@ -558,7 +542,7 @@ export const StaffPage: React.FC<StaffPageProps> = ({ title, activity }) => {
                         <Button type="button"
                           key={taskType}
                           variant="outline"
-                          className="min-h-11 text-xs cursor-pointer hover:bg-red-100"
+                          className="max-lg:min-h-11 text-xs cursor-pointer hover:bg-red-100"
                           onClick={async () => {
                             const updatedTeam = {
                               ...team,
@@ -567,7 +551,7 @@ export const StaffPage: React.FC<StaffPageProps> = ({ title, activity }) => {
                             await updateTeam(toStaffTeam(updatedTeam));
                           }}
                         >
-                    {activity.catalog.getTaskTypeDisplayName(taskType)} ×
+                          {activity.catalog.getTaskTypeDisplayName(taskType)} ×
                         </Button>
                       ))}
                     </div>
@@ -586,7 +570,7 @@ export const StaffPage: React.FC<StaffPageProps> = ({ title, activity }) => {
 
 
       {filteredStaff.length === 0 ? (
-        <div className="bg-white rounded-lg shadow p-12 text-center">
+        <div className="bg-white rounded-lg shadow p-4 text-center lg:p-12">
           <Users className="h-16 w-16 text-gray-400 mx-auto mb-4" />
           {selectedTeamFilter === 'all' ? (
             <>
@@ -594,7 +578,7 @@ export const StaffPage: React.FC<StaffPageProps> = ({ title, activity }) => {
               <p className="text-xs text-gray-600 mb-4">Start a staff search to find candidates to hire.</p>
               <Button
                 onClick={() => setShowSearchModal(true)}
-                className="bg-blue-600 hover:bg-blue-700 text-white"
+                className="bg-blue-600 hover:bg-blue-700 text-white max-lg:min-h-11 max-lg:h-auto max-lg:whitespace-normal"
               >
                 <Search className="mr-2 h-4 w-4" />
                 Search for Your First Employee
@@ -608,17 +592,17 @@ export const StaffPage: React.FC<StaffPageProps> = ({ title, activity }) => {
               <p className="text-xs text-gray-600 mb-4">
                 This team currently has no assigned staff members.
               </p>
-              <div className="flex gap-2 justify-center">
+              <div className="flex flex-wrap gap-2 justify-center">
                 <Button
-                  onClick={() => setSelectedTeamFilter('all')}
+                  onClick={() => handleTeamFilter('all')}
                   variant="outline"
-                  className="text-xs"
+                  className="text-xs max-lg:min-h-11"
                 >
                   View All Staff
                 </Button>
                 <Button
                   onClick={() => setShowSearchModal(true)}
-                  className="bg-blue-600 hover:bg-blue-700 text-white text-xs"
+                  className="bg-blue-600 hover:bg-blue-700 text-white text-xs max-lg:min-h-11"
                 >
                   <Search className="mr-2 h-4 w-4" />
                   Search for Staff
@@ -642,7 +626,7 @@ export const StaffPage: React.FC<StaffPageProps> = ({ title, activity }) => {
                   className="bg-white rounded-lg border border-gray-200 p-3 hover:bg-gray-50 transition-colors cursor-pointer"
                   onClick={() => handleStaffCardClick(staff)}
                 >
-                  <div className="flex flex-wrap gap-2 justify-between items-start mb-2">
+                      <div className="flex flex-wrap gap-2 justify-between items-start mb-2 lg:flex-nowrap lg:gap-0">
                     <div>
                       <h3 className="text-sm font-semibold text-gray-900">{staff.name}</h3>
                       <div className="flex flex-wrap items-center gap-2 mt-0.5">
@@ -670,7 +654,7 @@ export const StaffPage: React.FC<StaffPageProps> = ({ title, activity }) => {
                           <Button
                             variant="ghost"
                             size="sm"
-                            aria-label={`Manage teams for ${staff.name}`} className="h-11 w-11 p-0 text-gray-400 hover:text-gray-600"
+                            aria-label={`Manage teams for ${staff.name}`} className="max-lg:h-11 max-lg:w-11 p-0 text-gray-400 hover:text-gray-600 lg:h-4 lg:w-4"
                             onClick={(e) => {
                               e.stopPropagation();
                               handleTeamAssignment(staff);
@@ -701,7 +685,7 @@ export const StaffPage: React.FC<StaffPageProps> = ({ title, activity }) => {
                     <StaffSkillBarsList staff={staff} />
                   </div>
 
-                  <div className="flex flex-wrap gap-2 justify-between items-center pt-2 border-t border-gray-200">
+                  <div className="flex flex-wrap gap-2 justify-between items-center pt-2 border-t border-gray-200 lg:flex-nowrap lg:gap-0">
                     <div className="flex items-center gap-4 text-xs text-gray-600">
                       <div>
                         <span className="font-medium">Wage:</span> <span className={getWageColorClass(staff.wage, 'weekly')}>{formatNumber(staff.wage, { currency: true })}/wk</span>
@@ -735,7 +719,7 @@ export const StaffPage: React.FC<StaffPageProps> = ({ title, activity }) => {
                   <div className="text-2xs text-gray-500 mt-1">
                     Hired: Week {staff.hireDate.week}, {staff.hireDate.season} {staff.hireDate.year}
                   </div>
-                  <Button variant="outline" className="mt-3 min-h-11 w-full" aria-label={`View details for ${staff.name}`}
+                  <Button variant="outline" className="mt-3 max-lg:min-h-11 w-full lg:sr-only lg:focus:not-sr-only" aria-label={`View details for ${staff.name}`}
                     onClick={(event) => { event.stopPropagation(); handleStaffCardClick(staff); }}>
                     View Staff Details
                   </Button>
@@ -771,7 +755,7 @@ export const StaffPage: React.FC<StaffPageProps> = ({ title, activity }) => {
                           variant="ghost"
                           size="sm"
                           onClick={() => handleRemoveFromTeam(teamId)}
-                          className="min-h-11 text-red-600 hover:text-red-800"
+                          className="max-lg:min-h-11 text-red-600 hover:text-red-800"
                         >
                           Remove
                         </Button>
@@ -793,7 +777,7 @@ export const StaffPage: React.FC<StaffPageProps> = ({ title, activity }) => {
                     <Button
                       key={team.id}
                       variant="outline"
-                      className="min-h-11 h-auto whitespace-normal w-full justify-start"
+                      className="max-lg:min-h-11 max-lg:h-auto whitespace-normal w-full justify-start"
                       onClick={() => handleAssignToTeam(team.id)}
                     >
                       <span className="mr-2">{team.icon}</span>

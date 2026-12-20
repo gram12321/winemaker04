@@ -226,7 +226,7 @@ export const ActivityPanel: React.FC = () => {
 
   return (
     <>
-      <div aria-live="polite" className="sr-only">{orderAnnouncement}</div>
+      <div aria-live="polite" className="sr-only hidden lg:block">{orderAnnouncement}</div>
       {/* Mobile floating button */}
       <div className="fixed bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] right-3 z-40 lg:hidden">
         <Button
@@ -235,7 +235,7 @@ export const ActivityPanel: React.FC = () => {
           onClick={handleToggleMobile}
           aria-label={`${mobileState === 'open' ? 'Close' : 'Open'} activities panel, ${activities.length} activities`}
           aria-expanded={mobileState === 'open'}
-          className="min-h-11 border-gray-600 bg-gray-900 text-white shadow-lg hover:bg-gray-800"
+          className="max-lg:min-h-11 border-gray-600 bg-gray-900 text-white shadow-lg hover:bg-gray-800"
         >
           <span aria-hidden="true">📋</span>
           <span className="sr-only">Activities</span>
@@ -244,7 +244,8 @@ export const ActivityPanel: React.FC = () => {
       </div>
 
       <Dialog open={mobileState === 'open'} onOpenChange={(open) => setMobileState(open ? 'open' : 'closed')}>
-        <DialogContent className="fixed inset-x-0 bottom-0 top-auto m-0 flex h-[min(64dvh,34rem)] max-h-[calc(100dvh-env(safe-area-inset-top))] w-full max-w-none translate-x-0 translate-y-0 flex-col overflow-hidden rounded-t-2xl border border-gray-700 bg-gray-900 p-0 pt-[env(safe-area-inset-top)] text-white shadow-2xl lg:hidden">
+        <DialogContent className="fixed inset-x-0 bottom-0 top-auto m-0 flex h-[min(80dvh,36rem)] max-h-[calc(100dvh-env(safe-area-inset-top))] w-full max-w-none translate-x-0 translate-y-0 flex-col gap-0 overflow-hidden rounded-t-2xl border border-gray-700 bg-gray-900 p-0 text-white shadow-2xl lg:hidden">
+          <div aria-live="polite" className="sr-only">{orderAnnouncement}</div>
           <DialogHeader className="border-b border-gray-700 px-4 py-4 pr-14 text-left">
             <DialogTitle className="text-xl font-semibold text-white">Activities</DialogTitle>
             <DialogDescription className="text-gray-300">
@@ -262,7 +263,7 @@ export const ActivityPanel: React.FC = () => {
                 {getOrderedActivities().map((activity, index) => {
                   const progress = activityProgresses[activity.id];
                   return (
-                    <div key={activity.id} className="rounded-lg">
+                    <div key={activity.id} className="relative rounded-lg">
                       <ActivityOrderControls index={index} count={activities.length} onMoveUp={() => moveActivity(activity.id, -1)} onMoveDown={() => moveActivity(activity.id, 1)} />
                       <ActivityCard
                         activity={activity}
@@ -271,8 +272,8 @@ export const ActivityPanel: React.FC = () => {
                         onCancel={() => handleCancelActivity(activity.id)}
                         onPause={() => handlePauseActivity(activity.id)}
                         onResume={() => handleResumeActivity(activity.id)}
-                        isMinimized={false}
-                        onToggleMinimize={() => {}}
+                        isMinimized={minimizedCards.has(activity.id)}
+                        onToggleMinimize={() => handleToggleCardMinimize(activity.id)}
                       />
                     </div>
                   );
@@ -296,10 +297,10 @@ export const ActivityPanel: React.FC = () => {
           </Button>
         </div>
       ) : (
-        <div className={`fixed right-0 top-0 h-screen z-40 transition-all duration-300 hidden lg:block ${
+        <div data-activity-panel={panelState} className={`fixed right-0 top-0 h-screen z-40 transition-all duration-300 hidden lg:block ${
           panelState === 'minimized' ? 'w-8' : 'w-56'
         }`}>
-          <div className="bg-gray-900 h-screen border-l border-gray-700 shadow-xl text-sm">
+          <div className="flex h-screen flex-col border-l border-gray-700 bg-gray-900 text-sm shadow-xl">
             {/* Header */}
             <div className="flex items-center justify-between p-2.5 border-b border-gray-700">
               {panelState === 'full' && (
@@ -322,7 +323,7 @@ export const ActivityPanel: React.FC = () => {
             </div>
 
             {/* Content */}
-            <div className="p-2 overflow-y-auto h-[calc(100vh-44px)] pb-2 scrollbar-styled">
+            <div className="min-h-0 flex-1 overflow-y-auto p-2 scrollbar-styled">
               {panelState === 'full' ? (
                 <>
                   {activities.length === 0 ? (
@@ -416,12 +417,12 @@ export const ActivityPanel: React.FC = () => {
             </DialogHeader>
             <div className="max-h-[35dvh] space-y-2 overflow-y-auto">
               {availableVessels.length === 0 && <p className="text-sm text-red-600">No available Storage Vessels. Buy equipment before resuming.</p>}
-              {availableVessels.map((vessel) => <label key={vessel.id} className="flex min-h-11 cursor-pointer items-center gap-3 rounded border border-gray-200 p-2 text-sm"><input type="radio" name="next-harvest-vessel" className="size-5" checked={selectedVesselId === vessel.id} onChange={() => setSelectedVesselId(vessel.id)} /><span>{vessel.capacityLitres.toLocaleString()} L {vessel.material} {vessel.vesselType.replace('_', ' ')}</span></label>)}
+              {availableVessels.map((vessel) => <label key={vessel.id} className="flex max-lg:min-h-11 cursor-pointer items-center gap-3 rounded border border-gray-200 p-2 text-sm"><input type="radio" name="next-harvest-vessel" className="size-5" checked={selectedVesselId === vessel.id} onChange={() => setSelectedVesselId(vessel.id)} /><span>{vessel.capacityLitres.toLocaleString()} L {vessel.material} {vessel.vesselType.replace('_', ' ')}</span></label>)}
             </div>
             {capacityError && <p className="mt-3 text-sm text-red-600">{capacityError}</p>}
             <div className="flex flex-col-reverse gap-2 pt-4 sm:flex-row sm:justify-end">
-              <Button variant="outline" onClick={() => setCapacityActivity(null)} disabled={addingCapacity} className="min-h-11">Cancel</Button>
-              <Button onClick={() => void handleAddCapacity()} disabled={addingCapacity || !selectedVesselId} className="min-h-11 bg-amber-600 hover:bg-amber-500">{addingCapacity ? 'Updating...' : 'Start next batch and resume'}</Button>
+              <Button variant="outline" onClick={() => setCapacityActivity(null)} disabled={addingCapacity} className="max-lg:min-h-11">Cancel</Button>
+              <Button onClick={() => void handleAddCapacity()} disabled={addingCapacity || !selectedVesselId} className="max-lg:min-h-11 bg-amber-600 hover:bg-amber-500">{addingCapacity ? 'Updating...' : 'Start next batch and resume'}</Button>
             </div>
           </DialogContent>
         )}
@@ -447,11 +448,11 @@ interface SortableActivityCardProps {
 }
 
 const ActivityOrderControls: React.FC<{ index: number; count: number; onMoveUp: () => void; onMoveDown: () => void }> = ({ index, count, onMoveUp, onMoveDown }) => (
-  <div className="flex justify-end gap-1 pb-1">
-    <Button type="button" variant="outline" size="icon" className="size-9" aria-label="Move activity earlier" title="Move activity earlier" disabled={index === 0} onClick={onMoveUp}>
+  <div className="absolute left-2 top-1 z-10 flex gap-1 text-gray-200 lg:left-8 lg:gap-0 lg:opacity-0 lg:group-hover:opacity-100 lg:focus-within:opacity-100 [@media(any-pointer:coarse)]:opacity-100">
+    <Button type="button" variant="ghost" size="icon" className="size-11 lg:size-7" aria-label="Move activity earlier" title="Move activity earlier" disabled={index === 0} onClick={onMoveUp}>
       <ChevronUp aria-hidden="true" />
     </Button>
-    <Button type="button" variant="outline" size="icon" className="size-9" aria-label="Move activity later" title="Move activity later" disabled={index === count - 1} onClick={onMoveDown}>
+    <Button type="button" variant="ghost" size="icon" className="size-11 lg:size-7" aria-label="Move activity later" title="Move activity later" disabled={index === count - 1} onClick={onMoveDown}>
       <ChevronDown aria-hidden="true" />
     </Button>
   </div>
@@ -494,7 +495,7 @@ const SortableActivityCard: React.FC<SortableActivityCardProps> = ({
     <div 
       ref={setNodeRef} 
       style={style}
-      {...attributes}
+      className="group relative"
     >
       <ActivityOrderControls index={index} count={count} onMoveUp={onMoveUp} onMoveDown={onMoveDown} />
       <ActivityCard

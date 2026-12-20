@@ -35,7 +35,7 @@ export function WineQualityTab() {
         title="Land Value Modifier Categories"
         description="Understanding land-value modifier ratings and what they mean for your winery"
       >
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {[
             { min: 0.9, max: 1.0 }, { min: 0.8, max: 0.9 }, { min: 0.7, max: 0.8 }, { min: 0.6, max: 0.7 }, { min: 0.5, max: 0.6 },
             { min: 0.4, max: 0.5 }, { min: 0.3, max: 0.4 }, { min: 0.2, max: 0.3 }, { min: 0.1, max: 0.2 }, { min: 0.0, max: 0.1 },
@@ -65,7 +65,7 @@ export function WineQualityTab() {
         title="Quality Factors"
         description="What influences land value modifier and taste quality in your winery"
       >
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
           <div>
             <h4 className="mb-2 font-semibold text-gray-800">Land Value Modifier</h4>
             <ul className="space-y-2 text-sm text-gray-600">

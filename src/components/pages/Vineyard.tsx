@@ -382,7 +382,7 @@ const Vineyard: React.FC = () => {
       fullWidth
     }: { label: string; disabled?: boolean; onClick: (e: React.MouseEvent) => void; primary: 'plant' | 'harvest' | 'clear'; title?: string; fullWidth?: boolean }
   ) => {
-    const base = `${fullWidth ? 'w-full' : ''} min-h-11 px-3 py-2 rounded text-sm font-medium`;
+    const base = `${fullWidth ? 'w-full' : ''} max-lg:min-h-11 px-3 py-2 rounded text-sm font-medium lg:px-2 lg:py-1 lg:text-xs`;
     const classes = disabled
       ? 'bg-gray-400 text-gray-200 cursor-not-allowed'
       : primary === 'plant'
@@ -629,11 +629,11 @@ const Vineyard: React.FC = () => {
         }}
       >
         <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-amber-900 to-transparent p-3">
-          <div className="flex flex-wrap gap-3 justify-between items-end">
+          <div className="flex flex-wrap gap-3 justify-between items-end lg:flex-nowrap lg:gap-0">
             <h3 className="text-white text-base font-semibold">Vineyard Portfolio</h3>
             <button 
               onClick={() => setShowLandSearchModal(true)}
-              className="bg-green-700 hover:bg-green-800 text-white min-h-11 px-3 py-2 rounded"
+              className="bg-green-700 hover:bg-green-800 text-white max-lg:min-h-11 px-3 py-2 rounded lg:py-1.5"
             >
               Search for Land
             </button>
@@ -706,7 +706,7 @@ const Vineyard: React.FC = () => {
                   <tr key={vineyard.id} className="hover:bg-gray-50 cursor-pointer" onClick={() => handleRowClick(vineyard)}>
                     {/* Vineyard & Location */}
                     <td className="px-4 py-4">
-                      <button type="button" className="min-h-11 text-left text-sm font-medium text-gray-900 underline-offset-4 hover:underline" onClick={(event) => { event.stopPropagation(); handleRowClick(vineyard); }}>{vineyard.name}</button>
+                      <button type="button" className="max-lg:min-h-11 text-left text-sm font-medium text-gray-900 underline-offset-4 hover:underline" onClick={(event) => { event.stopPropagation(); handleRowClick(vineyard); }}>{vineyard.name}</button>
                       <div className="text-sm text-gray-500">
                         {vineyard.grape ? (
                           <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
@@ -722,7 +722,7 @@ const Vineyard: React.FC = () => {
                       </div>
                       <div className="mt-2">
                         <button
-                          className="min-h-11 px-3 py-2 rounded text-sm font-semibold bg-red-600 hover:bg-red-700 text-white"
+                          className="max-lg:min-h-11 px-3 py-2 rounded text-sm font-semibold bg-red-600 hover:bg-red-700 text-white lg:px-2 lg:py-1 lg:text-xs"
                           title="Sell this vineyard for cash (10% fee)"
                           onClick={(e) => { e.stopPropagation(); handleSellVineyard(vineyard); }}
                         >
@@ -1048,7 +1048,7 @@ const Vineyard: React.FC = () => {
               <div className="bg-gradient-to-r from-green-50 to-blue-50 p-4 border-b">
                 <div className="flex flex-wrap gap-2 justify-between items-start mb-2">
                   <div className="min-w-0 flex-1">
-                    <h3><button type="button" className="min-h-11 text-left text-lg font-bold text-gray-900 underline-offset-4 hover:underline focus-visible:underline" onClick={(event) => { event.stopPropagation(); handleRowClick(vineyard); }} aria-label={`View ${vineyard.name} details`}>{vineyard.name}</button></h3>
+                    <h3><button type="button" className="max-lg:min-h-11 text-left text-lg font-bold text-gray-900 underline-offset-4 hover:underline focus-visible:underline" onClick={(event) => { event.stopPropagation(); handleRowClick(vineyard); }} aria-label={`View ${vineyard.name} details`}>{vineyard.name}</button></h3>
                     <div className="text-sm text-gray-600 mt-1">
                       {vineyard.grape ? (
                         <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
@@ -1321,7 +1321,7 @@ const Vineyard: React.FC = () => {
                 {getActionButtons(vineyard)}
                 <button
                   type="button"
-                  className="mt-3 min-h-11 w-full rounded border border-red-300 px-3 py-2 text-sm font-medium text-red-700 hover:bg-red-50"
+                  className="mt-3 max-lg:min-h-11 w-full rounded border border-red-300 px-3 py-2 text-sm font-medium text-red-700 hover:bg-red-50"
                   onClick={() => handleSellVineyard(vineyard)}
                 >
                   Sell Vineyard (10% fee)

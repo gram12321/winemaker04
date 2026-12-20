@@ -213,9 +213,9 @@ export const GrapeInfoView: React.FC<GrapeInfoViewProps> = ({ grapeName, onClose
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => { if (!open) onClose(); }}>
-      <DialogContent onCloseAutoFocus={(event) => { event.preventDefault(); document.getElementById(`grape-details-${grapeName}`)?.focus(); }} className="flex w-[calc(100vw-1rem)] min-w-0 max-w-4xl max-h-[calc(100dvh-1rem)] flex-col gap-0 overflow-hidden p-0 shadow-lg break-words [&>button]:hidden">
+      <DialogContent onCloseAutoFocus={(event) => { event.preventDefault(); document.getElementById(`grape-details-${grapeName}`)?.focus(); }} overlayClassName="lg:bg-black/50" className="flex w-[calc(100vw-1rem)] min-w-0 max-w-4xl max-h-[calc(100dvh-1rem)] lg:max-h-[85vh] flex-col gap-0 overflow-hidden bg-card p-0 text-card-foreground shadow-lg break-words [&>button]:hidden">
         <DialogDescription className="sr-only">Grape characteristics, difficulty, and regional suitability for {grapeMetadata.name}.</DialogDescription>
-        <CardHeader className="flex shrink-0 flex-row justify-between items-start gap-2 border-b p-3 sm:p-6">
+        <CardHeader className="flex shrink-0 flex-row justify-between items-start gap-2 border-b p-3 sm:p-6 lg:items-center lg:pb-4">
         <div className="flex min-w-0 items-center gap-3">
           <div>
             <GrapeIcon 
@@ -260,7 +260,7 @@ export const GrapeInfoView: React.FC<GrapeInfoViewProps> = ({ grapeName, onClose
             </UnifiedTooltip>
           </div>
         </div>
-        <Button aria-label="Close grape details" onClick={onClose} variant="ghost" size="sm" className="min-h-11 min-w-11 shrink-0">✕</Button>
+        <Button aria-label="Close grape details" onClick={onClose} variant="ghost" size="sm" className="max-lg:min-h-11 max-lg:min-w-11 shrink-0">✕</Button>
         </CardHeader>
         
         <CardContent className="min-h-0 min-w-0 p-3 sm:p-6 grid grid-cols-1 md:grid-cols-2 gap-6 overflow-y-auto overscroll-contain scrollbar-styled [&>*]:min-w-0">
@@ -322,7 +322,7 @@ export const GrapeInfoView: React.FC<GrapeInfoViewProps> = ({ grapeName, onClose
         {/* Grape Difficulty */}
         <div className="md:col-span-2 space-y-3">
           <h3 className="text-lg font-semibold text-wine-dark">Grape Difficulty</h3>
-          <table className="block w-full text-sm sm:table [&_tbody]:block sm:[&_tbody]:table-row-group [&_tr]:block sm:[&_tr]:table-row [&_td]:block sm:[&_td]:table-cell [&_td]:text-left">
+          <table className="block w-full text-sm sm:table [&_tbody]:block sm:[&_tbody]:table-row-group [&_tr]:block sm:[&_tr]:table-row [&_td]:block sm:[&_td]:table-cell max-sm:[&_td]:text-left">
             <tbody>
               {(Object.keys(DIFFICULTY_COMPONENT_LABELS) as Array<keyof GrapeDifficultyComponents>).map(componentKey => {
                 const componentScore = difficulty.components[componentKey];
@@ -510,7 +510,7 @@ export const GrapeInfoView: React.FC<GrapeInfoViewProps> = ({ grapeName, onClose
             <div className="space-y-3">
               <h4 className="text-md font-semibold text-wine-dark">Grape Suitability</h4>
               <Tabs defaultValue="region">
-              <TabsList className="grid h-auto grid-cols-2 sm:grid-cols-4 w-full md:w-auto [&_button]:min-h-11 [&_button]:whitespace-normal">
+              <TabsList className="grid h-auto lg:h-9 grid-cols-2 sm:grid-cols-4 w-full md:w-auto max-lg:[&_button]:min-h-11 max-lg:[&_button]:whitespace-normal">
                 <TabsTrigger value="region">Regions</TabsTrigger>
                 <TabsTrigger value="altitude">Altitude</TabsTrigger>
                 <TabsTrigger value="sun">Sun Exposure</TabsTrigger>
@@ -526,7 +526,7 @@ export const GrapeInfoView: React.FC<GrapeInfoViewProps> = ({ grapeName, onClose
                       size="sm"
                       onClick={() => setSuitabilityCountry(country)}
                       aria-pressed={suitabilityCountry === country}
-                      className={`min-h-11 ${suitabilityCountry === country ? 'bg-wine hover:bg-wine-dark' : ''}`}
+                      className={`max-lg:min-h-11 ${suitabilityCountry === country ? 'bg-wine hover:bg-wine-dark' : ''}`}
                     >
                       {country}
                     </Button>

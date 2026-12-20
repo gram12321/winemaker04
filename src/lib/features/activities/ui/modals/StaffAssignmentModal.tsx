@@ -141,7 +141,7 @@ export const StaffAssignmentModal: React.FC<StaffAssignmentModalProps> = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => { if (!open) onClose(); }}>
-      <DialogContent onPointerDownOutside={(event) => event.preventDefault()} aria-describedby={undefined} className="bg-gray-900 rounded-lg shadow-lg w-full max-w-2xl lg:max-w-4xl overflow-hidden flex flex-col scrollbar-styled w-[calc(100%-1rem)] max-h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-1rem)] min-w-0 gap-0 p-0 [&>button]:text-gray-200">
+      <DialogContent overlayClassName="lg:bg-black/50" onPointerDownOutside={(event) => event.preventDefault()} aria-describedby={undefined} className="bg-gray-900 rounded-lg shadow-lg w-full max-w-2xl lg:max-w-4xl short-screen-form overflow-hidden flex flex-col scrollbar-styled w-[calc(100%-1rem)] max-h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-1rem)] lg:max-h-[90vh] min-w-0 gap-0 p-0 [&>button]:text-gray-200">
         {/* Header */}
         <div className="flex justify-between items-start shrink-0 gap-3 p-3 pr-16 sm:p-6 sm:pr-16 border-b border-gray-700">
           <div className="flex-1 min-w-0">
@@ -278,7 +278,7 @@ export const StaffAssignmentModal: React.FC<StaffAssignmentModalProps> = ({
                       className={`bg-gray-800 rounded-lg p-4 border-2 transition-all ${isSelected ? 'border-blue-500 bg-blue-900/20' : 'border-gray-700'
                         }`}
                     >
-                      <div className="flex flex-wrap gap-2 items-start justify-between mb-3">
+                      <div className="flex flex-wrap gap-2 items-start justify-between mb-3 lg:flex-nowrap lg:gap-0">
                         <div className="flex items-center gap-2 flex-1 min-w-0">
                           <span className={`${getFlagIcon(staff.nationality)} text-base flex-shrink-0`}></span>
                           <div className="min-w-0 flex-1">
@@ -294,7 +294,7 @@ export const StaffAssignmentModal: React.FC<StaffAssignmentModalProps> = ({
                             checked={isSelected}
                             onChange={() => handleToggleStaff(staff.id)}
                             aria-label={`Assign ${staff.name}`}
-                            className="h-6 w-6 rounded border-gray-500 bg-gray-700"
+                            className="max-lg:h-6 max-lg:w-6 rounded border-gray-500 bg-gray-700"
                           />
                         </div>
                       </div>
@@ -326,7 +326,7 @@ export const StaffAssignmentModal: React.FC<StaffAssignmentModalProps> = ({
                           checked={selectAll}
                           onChange={handleSelectAll}
                           aria-label="Select all staff"
-                          className="h-6 w-6 rounded border-gray-500 bg-gray-700"
+                          className="max-lg:h-6 max-lg:w-6 rounded border-gray-500 bg-gray-700"
                         />
                       </th>
                     </tr>
@@ -357,7 +357,7 @@ export const StaffAssignmentModal: React.FC<StaffAssignmentModalProps> = ({
                               checked={selectedStaffIds.includes(staff.id)}
                               onChange={() => handleToggleStaff(staff.id)}
                               aria-label={`Assign ${staff.name}`}
-                              className="h-6 w-6 rounded border-gray-500 bg-gray-700"
+                              className="max-lg:h-6 max-lg:w-6 rounded border-gray-500 bg-gray-700"
                             />
                           </td>
                         </tr>
@@ -372,7 +372,7 @@ export const StaffAssignmentModal: React.FC<StaffAssignmentModalProps> = ({
 
         </div>
         {/* Footer */}
-        <div className="shrink-0 [&_button]:min-h-11 flex flex-col sm:flex-row justify-end gap-2 sm:gap-3 p-3 sm:p-6 border-t border-gray-700">
+        <div className="shrink-0 max-lg:[&_button]:min-h-11 flex flex-col sm:flex-row justify-end gap-2 sm:gap-3 p-3 sm:p-6 border-t border-gray-700">
           <Button
             variant="outline"
             onClick={onClose}

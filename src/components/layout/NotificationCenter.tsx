@@ -1,10 +1,9 @@
 import { useState, useEffect } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter, Button, Badge, ScrollArea, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "../ui";
+import { CardContent, CardHeader, CardFooter, Button, Badge, Dialog, DialogContent, DialogTitle, DialogDescription, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "../ui";
 import { InfoIcon, X, Trash2, Eye, Filter, Shield, VolumeX, MoreVertical } from 'lucide-react';
-import { formatGameDate } from "@/lib/utils/utils";
+import { cn, formatGameDate } from "@/lib/utils/utils";
 import { NotificationCategory } from "@/lib/types/types";
 import { getTailwindClasses } from "@/lib/utils/colorMapping";
-import { cn } from "@/lib/utils/utils";
 import { notificationService } from "@/lib/services/core/notificationService";
 import { getGameState } from "@/lib/services/core/gameState";
 import { SEASON_ORDER } from "@/lib/constants";
@@ -151,321 +150,96 @@ export function NotificationCenter({ onClose, isOpen = false }: NotificationCent
   };
 
   return (
-    <>
-      {isHistoryOpen && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/45 pb-0 sm:items-start sm:bg-black/30 sm:pt-16 sm:pb-0">
-          {/* Mobile: bottom positioning */}
-          <div role="dialog" aria-modal="true" aria-labelledby="mobile-notification-title" className="fixed inset-x-0 bottom-[env(safe-area-inset-bottom)] z-50 max-h-[min(84dvh,42rem)] w-full lg:hidden">
-            <Card className="flex max-h-[min(84dvh,42rem)] flex-col overflow-hidden rounded-b-none">
-              <CardHeader className="p-3">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <CardTitle id="mobile-notification-title" className="text-lg">Notifications</CardTitle>
-                    <CardDescription>
-                      {unreadCount > 0 ? `${unreadCount} unread` : 'All caught up'}
-                    </CardDescription>
-                  </div>
-                  <div className="flex shrink-0 gap-1">
-                    {unreadCount > 0 && (
-                      <Button
-                        variant="outline"
-                        size="icon"
-                        onClick={handleMarkAllAsRead}
-                        className="size-10"
-                        aria-label="Mark all notifications as read"
-                        title="Mark all as read"
-                      >
-                        <Eye className="size-4" />
-                      </Button>
-                    )}
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      onClick={handleClearAll}
-                      className="size-10"
-                      aria-label="Clear all notifications"
-                      title="Clear all"
-                    >
-                      <Trash2 className="size-4" />
-                    </Button>
+    <Dialog open={isHistoryOpen} onOpenChange={open => { if (!open) handleClose(); }}>
+      <DialogContent
+        overlayClassName="bg-black/45 lg:bg-transparent"
+        className="bottom-[env(safe-area-inset-bottom)] top-auto flex max-h-[min(90dvh,42rem)] w-full translate-y-0 flex-col gap-0 overflow-hidden rounded-t-xl bg-card p-0 text-card-foreground lg:bottom-auto lg:top-16 lg:max-h-[min(80dvh,calc(100dvh-5rem))] lg:w-[95%] lg:rounded-xl [&>button]:hidden"
+      >
+        <CardHeader className="shrink-0 p-3 lg:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-1">
+            <div>
+              <DialogTitle className="text-lg lg:text-xl">Notifications</DialogTitle>
+              <DialogDescription>{unreadCount > 0 ? `${unreadCount} unread` : 'All caught up'}</DialogDescription>
+            </div>
+            <div className="flex gap-1 lg:gap-2">
+              {unreadCount > 0 && (
+                <Button variant="outline" size="sm" onClick={handleMarkAllAsRead} className="text-xs max-lg:size-11" aria-label="Mark all notifications as read">
+                  <Eye className="lg:mr-1" /><span className="hidden lg:inline">Mark all read</span>
+                </Button>
+              )}
+              <Button variant="outline" size="sm" onClick={handleClearAll} className="text-xs max-lg:size-11" aria-label="Clear all notifications">
+                <Trash2 className="lg:mr-1" /><span className="hidden lg:inline">Clear all</span>
+              </Button>
+            </div>
+          </div>
+        </CardHeader>
+        <div className="min-h-0 overflow-y-auto overscroll-contain scrollbar-styled lg:h-[50vh]">
+          <CardContent className="space-y-3 p-3 pt-1 lg:p-4">
+            {filteredMessages.length === 0 && <p className="py-8 text-center text-gray-500">No notifications</p>}
+            {recentMessages.map(message => {
+              const isOld = isOldNotification(message.gameWeek, message.gameSeason, message.gameYear);
+              const classes = getTailwindClasses(message.category);
+              const actions = [
+                ...(!message.isRead ? [{ label: 'Mark as read', icon: Eye, color: 'text-blue-600 hover:text-blue-800', run: () => handleMarkAsRead(message.id) }] : []),
+                ...(message.origin ? [{ label: `Block notifications from ${message.userFriendlyOrigin || message.origin} (save to history)`, icon: Shield, color: 'hover:text-orange-600', run: () => handleBlockThisOrigin(message.origin) }] : []),
+                ...(message.category ? [{ label: `Block all ${message.category} notifications (save to history)`, icon: Filter, color: 'hover:text-purple-600', run: () => handleBlockThisCategory(message.category) }] : []),
+                ...(message.origin ? [{ label: `Completely silence notifications from ${message.userFriendlyOrigin || message.origin} (no history)`, icon: VolumeX, color: 'hover:text-red-600', run: () => handleBlockThisOriginFromHistory(message.origin) }] : []),
+                ...(message.category ? [{ label: `Completely silence all ${message.category} notifications (no history)`, icon: VolumeX, color: 'hover:text-red-600', run: () => handleBlockThisCategoryFromHistory(message.category) }] : []),
+                { label: 'Dismiss notification', icon: X, color: 'hover:text-red-600', run: () => handleDismiss(message.id) },
+              ];
+              return (
+                <div key={message.id} className={cn(
+                  'flex items-start gap-2 rounded-md border p-2 text-sm transition-all lg:p-3 lg:text-base',
+                  classes.background, classes.border, classes.text, isOld && 'opacity-60', !message.isRead && `ring-2 ${classes.ring}`
+                )}>
+                  <div className="mt-0.5">{getNotificationIcon(message.category)}</div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-start justify-between">
+                      <Badge variant="outline" className={cn('mb-1 text-xs lg:text-sm', classes.badge)}>
+                        {formatGameDate(message.gameWeek, message.gameSeason, message.gameYear)}
+                      </Badge>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="icon" className="size-11 shrink-0 lg:hidden"
+                            aria-label={`Actions for notification from ${message.userFriendlyOrigin || message.origin || 'game'}`}>
+                            <MoreVertical />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" className="w-64 max-w-[90vw]">
+                          {actions.map(({ label, run }) => (
+                            <DropdownMenuItem key={label} onSelect={run} className="min-h-11">{label}</DropdownMenuItem>
+                          ))}
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                      <div className="hidden gap-1 lg:flex">
+                        {actions.map(({ label, icon: Icon, run, color }) => (
+                          <Button key={label} variant="ghost" size="sm" onClick={run} aria-label={label} title={label}
+                            className={cn('size-6 p-0 text-gray-500', color)}>
+                            <Icon className="size-3" />
+                          </Button>
+                        ))}
+                      </div>
+                    </div>
+                    <p className={cn('whitespace-pre-line break-words', isOld && 'text-gray-600')}>{message.text}</p>
                   </div>
                 </div>
-              </CardHeader>
-              <div className="min-h-0 max-h-[58dvh] overflow-y-auto overscroll-contain">
-                <CardContent className="p-3 pt-1">
-                  {filteredMessages.length === 0 ? (
-                    <p className="text-center text-gray-500 py-8">No notifications</p>
-                  ) : (
-                    <div className="space-y-3">
-                      {recentMessages.map((message) => {
-                        const isOld = isOldNotification(message.gameWeek, message.gameSeason, message.gameYear);
-                        const isUnread = !message.isRead;
-                        
-                        // Get colors using new system
-                        const classes = getTailwindClasses(message.category);
-                        
-                        return (
-                          <div
-                            key={message.id}
-                            className={cn(
-                              "p-2 rounded-md border flex items-start gap-2 text-sm transition-all",
-                              classes.background,
-                              classes.border,
-                              classes.text,
-                              isOld ? 'opacity-60' : '',
-                              isUnread ? `ring-2 ${classes.ring}` : ''
-                            )}
-                          >
-                            <div className="mt-0.5">{getNotificationIcon(message.category)}</div>
-                            <div className="flex-1">
-                              <div className="flex justify-between items-start">
-                                <Badge 
-                                  variant="outline" 
-                                  className={cn("mb-1 text-xs", classes.badge)}
-                                >
-                                  {formatGameDate(message.gameWeek, message.gameSeason, message.gameYear)}
-                                </Badge>
-                                <DropdownMenu>
-                                  <DropdownMenuTrigger asChild>
-                                    <Button
-                                      variant="ghost"
-                                      size="icon"
-                                      className="size-10 shrink-0"
-                                      aria-label={`Actions for notification from ${message.userFriendlyOrigin || message.origin || 'game'}`}
-                                    >
-                                      <MoreVertical className="size-4" />
-                                    </Button>
-                                  </DropdownMenuTrigger>
-                                  <DropdownMenuContent align="end" className="w-64">
-                                    {isUnread && <DropdownMenuItem onSelect={() => handleMarkAsRead(message.id)}>Mark as read</DropdownMenuItem>}
-                                    {message.origin && <DropdownMenuItem onSelect={() => handleBlockThisOrigin(message.origin)}>Keep future alerts from this source in history</DropdownMenuItem>}
-                                    {message.category && <DropdownMenuItem onSelect={() => handleBlockThisCategory(message.category)}>Keep future {message.category} alerts in history</DropdownMenuItem>}
-                                    {(message.origin || message.category) && <DropdownMenuSeparator />}
-                                    {message.origin && <DropdownMenuItem onSelect={() => handleBlockThisOriginFromHistory(message.origin)}>Silence this source completely</DropdownMenuItem>}
-                                    {message.category && <DropdownMenuItem onSelect={() => handleBlockThisCategoryFromHistory(message.category)}>Silence this category completely</DropdownMenuItem>}
-                                    <DropdownMenuSeparator />
-                                    <DropdownMenuItem onSelect={() => handleDismiss(message.id)} className="text-destructive focus:text-destructive">Dismiss notification</DropdownMenuItem>
-                                  </DropdownMenuContent>
-                                </DropdownMenu>
-                              </div>
-                              <p className={`break-words whitespace-pre-line ${isOld ? 'text-gray-600' : ''}`}>
-                                {message.text}
-                              </p>
-                            </div>
-                          </div>
-                        );
-                      })}
-                      
-                      {filteredMessages.length > 5 && (
-                        <div className="text-center pt-4">
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={handleToggleShowAll}
-                            className="text-xs"
-                          >
-                            {showAll 
-                              ? `Show less (${filteredMessages.length - 5} hidden)` 
-                              : `View all notifications (${filteredMessages.length - 5} more)`
-                            }
-                          </Button>
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </CardContent>
+              );
+            })}
+            {filteredMessages.length > 5 && (
+              <div className="pt-4 text-center">
+                <Button variant="outline" size="sm" onClick={handleToggleShowAll} className="h-auto max-w-full whitespace-normal text-xs max-lg:min-h-11 lg:h-8">
+                  {showAll ? 'Show less' : `View all notifications (${filteredMessages.length - 5} more)`}
+                </Button>
               </div>
-              <CardFooter className="border-t p-3">
-                <div className="w-full flex justify-between">
-                  <div className="text-xs text-gray-500">
-                    {filteredMessages.length} total notifications
-                  </div>
-                  <Button variant="outline" onClick={handleClose}>
-                    Close
-                  </Button>
-                </div>
-              </CardFooter>
-            </Card>
-          </div>
-          
-          {/* Desktop: top positioning */}
-          <div className="hidden lg:block">
-            <Card className="z-50 w-[95%] max-w-lg max-h-[80vh] overflow-hidden">
-              <CardHeader className="p-4 md:p-6">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <CardTitle className="text-lg md:text-xl">Notifications</CardTitle>
-                    <CardDescription>
-                      {unreadCount > 0 ? `${unreadCount} unread` : 'All caught up'}
-                    </CardDescription>
-                  </div>
-                  <div className="flex gap-2">
-                    {unreadCount > 0 && (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={handleMarkAllAsRead}
-                        className="text-xs"
-                      >
-                        <Eye className="h-3 w-3 mr-1" />
-                        Mark all read
-                      </Button>
-                    )}
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={handleClearAll}
-                      className="text-xs"
-                    >
-                      <Trash2 className="h-3 w-3 mr-1" />
-                      Clear all
-                    </Button>
-                  </div>
-                </div>
-              </CardHeader>
-              <ScrollArea className="h-[40vh] md:h-[50vh]">
-                <CardContent className="p-3 md:p-4">
-                  {filteredMessages.length === 0 ? (
-                    <p className="text-center text-gray-500 py-8">No notifications</p>
-                  ) : (
-                    <div className="space-y-3">
-                      {recentMessages.map((message) => {
-                        const isOld = isOldNotification(message.gameWeek, message.gameSeason, message.gameYear);
-                        const isUnread = !message.isRead;
-                        
-                        // Get colors using new system
-                        const classes = getTailwindClasses(message.category);
-                        
-                        return (
-                          <div
-                            key={message.id}
-                            className={cn(
-                              "p-2 md:p-3 rounded-md border flex items-start gap-2 text-sm md:text-base transition-all",
-                              classes.background,
-                              classes.border,
-                              classes.text,
-                              isOld ? 'opacity-60' : '',
-                              isUnread ? `ring-2 ${classes.ring}` : ''
-                            )}
-                          >
-                            <div className="mt-0.5">{getNotificationIcon(message.category)}</div>
-                            <div className="flex-1">
-                              <div className="flex justify-between items-start">
-                                <Badge 
-                                  variant="outline" 
-                                  className={cn("mb-1 text-xs md:text-sm", classes.badge)}
-                                >
-                                  {formatGameDate(message.gameWeek, message.gameSeason, message.gameYear)}
-                                </Badge>
-                                <div className="flex gap-1">
-                                  {isUnread && (
-                                    <Button
-                                      variant="ghost"
-                                      size="sm"
-                                      onClick={() => handleMarkAsRead(message.id)}
-                                      className="h-6 w-6 p-0 text-blue-600 hover:text-blue-800"
-                                      title="Mark as read"
-                                    >
-                                      <Eye className="h-3 w-3" />
-                                    </Button>
-                                  )}
-                                  {message.origin && (
-                                    <Button
-                                      variant="ghost"
-                                      size="sm"
-                                      onClick={() => handleBlockThisOrigin(message.origin)}
-                                      className="h-6 w-6 p-0 text-gray-500 hover:text-orange-600"
-                                      title={`Block notifications from ${message.origin} (save to history)`}
-                                    >
-                                      <Shield className="h-3 w-3" />
-                                    </Button>
-                                  )}
-                                  {message.category && (
-                                    <Button
-                                      variant="ghost"
-                                      size="sm"
-                                      onClick={() => handleBlockThisCategory(message.category)}
-                                      className="h-6 w-6 p-0 text-gray-500 hover:text-purple-600"
-                                      title={`Block all ${message.category} notifications (save to history)`}
-                                    >
-                                      <Filter className="h-3 w-3" />
-                                    </Button>
-                                  )}
-                                  {message.origin && (
-                                    <Button
-                                      variant="ghost"
-                                      size="sm"
-                                      onClick={() => handleBlockThisOriginFromHistory(message.origin)}
-                                      className="h-6 w-6 p-0 text-gray-500 hover:text-red-600"
-                                      title={`Completely silence notifications from ${message.origin} (no history)`}
-                                    >
-                                      <VolumeX className="h-3 w-3" />
-                                    </Button>
-                                  )}
-                                  {message.category && (
-                                    <Button
-                                      variant="ghost"
-                                      size="sm"
-                                      onClick={() => handleBlockThisCategoryFromHistory(message.category)}
-                                      className="h-6 w-6 p-0 text-gray-500 hover:text-red-600"
-                                      title={`Completely silence all ${message.category} notifications (no history)`}
-                                    >
-                                      <VolumeX className="h-3 w-3" />
-                                    </Button>
-                                  )}
-                                  <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    onClick={() => handleDismiss(message.id)}
-                                    className="h-6 w-6 p-0 text-gray-500 hover:text-red-600"
-                                    title="Dismiss"
-                                  >
-                                    <X className="h-3 w-3" />
-                                  </Button>
-                                </div>
-                              </div>
-                              <p className={`break-words whitespace-pre-line ${isOld ? 'text-gray-600' : ''}`}>
-                                {message.text}
-                              </p>
-                            </div>
-                          </div>
-                        );
-                      })}
-                      
-                      {filteredMessages.length > 5 && (
-                        <div className="text-center pt-4">
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={handleToggleShowAll}
-                            className="text-xs"
-                          >
-                            {showAll 
-                              ? `Show less (${filteredMessages.length - 5} hidden)` 
-                              : `View all notifications (${filteredMessages.length - 5} more)`
-                            }
-                          </Button>
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </CardContent>
-              </ScrollArea>
-              <CardFooter className="border-t p-3 md:px-6 md:py-4">
-                <div className="w-full flex justify-between">
-                  <div className="text-xs text-gray-500">
-                    {filteredMessages.length} total notifications
-                  </div>
-                  <Button variant="outline" onClick={handleClose}>
-                    Close
-                  </Button>
-                </div>
-              </CardFooter>
-            </Card>
-          </div>
+            )}
+          </CardContent>
         </div>
-      )}
-    </>
+        <CardFooter className="shrink-0 justify-between border-t p-3 lg:px-6 lg:py-4">
+          <span className="text-xs text-gray-500">{filteredMessages.length} total notifications</span>
+          <Button variant="outline" onClick={handleClose} className="max-lg:min-h-11">Close</Button>
+        </CardFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
 

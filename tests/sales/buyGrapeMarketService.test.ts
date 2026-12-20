@@ -213,6 +213,11 @@ vi.mock('@/lib/services/sales/grapeBuyerMarketService', async () => {
   };
 });
 
+// This suite exercises local offers. Listing them must not create NPC stock in a live market.
+vi.mock('@/lib/services/market/grapes/globalGrapeMarketService', () => ({
+  getGlobalGrapeMarketOffers: async () => [],
+}));
+
 vi.mock('@/lib/services/market/grapes/grapeMarketOfferPersistence', () => ({
   getCompanyGrapeMarketOfferRow: mocks.getCompanyGrapeMarketOfferRow,
   getCompanyGrapeMarketOfferRows: mocks.getCompanyGrapeMarketOfferRows,

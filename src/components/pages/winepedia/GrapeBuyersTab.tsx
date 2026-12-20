@@ -59,8 +59,8 @@ export function GrapeBuyersTab() {
   }));
 
   return (
-    <div className="min-w-0 space-y-5 text-sm">
-      <section className="space-y-2">
+    <div className="min-w-0 space-y-5 text-sm lg:space-y-4">
+      <section className="space-y-2 lg:space-y-1">
         <h3 className="font-medium">Core Numbers</h3>
         <ul className="list-disc space-y-1 pl-4 text-xs">
           <li>Seasonal buyer slots: base {BASE_SEASONAL_BUYER_COUNT}, max {MAX_SEASONAL_BUYER_COUNT}</li>
@@ -76,10 +76,11 @@ export function GrapeBuyersTab() {
           label="Grape buyer relationship levels"
           columns={['Level', 'Name', 'Loyalty score threshold', 'Price multiplier', 'Season limit bonus', 'Yearly decay']}
           rows={relationshipRows}
+          className="max-w-4xl"
         />
       </section>
 
-      <section className="space-y-2">
+      <section className="space-y-2 lg:space-y-1">
         <h3 className="font-medium">Relationship Growth Cap Per Year (Scaled by Company Value)</h3>
         <ResponsiveComparisonTable
           label="Yearly relationship growth cap by streak and company value"
@@ -88,25 +89,27 @@ export function GrapeBuyersTab() {
             ...COMPANY_VALUE_SAMPLES.map((value) => `Company value ${formatNumber(value, { currency: true, decimals: 0 })}`),
           ]}
           rows={growthRows}
+          className="max-w-5xl"
         />
       </section>
 
-      <section className="space-y-2">
+      <section className="space-y-2 lg:space-y-1">
         <h3 className="font-medium">Season Demand Modifiers</h3>
-        <ResponsiveComparisonTable label="Grape buyer season demand modifiers" columns={['Season', 'Price multiplier', 'Limit multiplier']} rows={seasonRows} />
+        <ResponsiveComparisonTable label="Grape buyer season demand modifiers" columns={['Season', 'Price multiplier', 'Limit multiplier']} rows={seasonRows} className="max-w-4xl" />
       </section>
 
-      <section className="space-y-2">
+      <section className="space-y-2 lg:space-y-1">
         <h3 className="font-medium">Economy Demand Modifiers</h3>
-        <ResponsiveComparisonTable label="Grape buyer economy demand modifiers" columns={['Economy phase', 'Price multiplier', 'Limit multiplier']} rows={economyRows} />
+        <ResponsiveComparisonTable label="Grape buyer economy demand modifiers" columns={['Economy phase', 'Price multiplier', 'Limit multiplier']} rows={economyRows} className="max-w-4xl" />
       </section>
 
-      <section className="space-y-2">
+      <section className="space-y-2 lg:space-y-1">
         <h3 className="font-medium">Seasonal Buyer Market Baselines (Before Loyalty/Research)</h3>
         <ResponsiveComparisonTable
           label="Seasonal buyer market baselines by country"
           columns={['Country', 'Multiplier range', 'Base seasonal limit range']}
           rows={baselineRows}
+          className="max-w-5xl"
         />
       </section>
     </div>

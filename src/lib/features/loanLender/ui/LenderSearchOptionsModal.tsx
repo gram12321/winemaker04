@@ -2,14 +2,14 @@ import { v4 as uuidv4 } from 'uuid';
 import React, { useRef, useState, useEffect } from 'react';
 import { LenderSearchOptions, LenderType, Lender } from '@/lib/types/types';
 import { formatNumber, formatPercent, getLenderTypeColorClass } from '@/lib/utils';
-import { Dialog, DialogContent, DialogTitle, Button, Label, Slider, Card, CardContent, CardHeader, CardTitle, Badge, Separator } from '@/components/ui';
+import { Dialog, DialogContent, DialogTitle, Button, Label, Slider, PreciseNumberInput, SearchRange, Card, CardContent, CardHeader, CardTitle, Badge, Separator } from '@/components/ui';
 import { X } from 'lucide-react';
 import { getGameState } from '@/lib/services/core/gameState';
 import { buildLoanOffer, buildLenderSearchQuote, loadBorrowerLoanCapacity } from '@/lib/features/loanLender/services/finance/loanQuoteService';
 import { startLenderSearch } from '@/lib/features/loanLender/services/activity/activitymanagers/lenderSearchManager';
 import { startTakeLoan } from '@/lib/features/loanLender/services/activity/activitymanagers/takeLoanManager';
 import { LOAN_AMOUNT_RANGES, LOAN_DURATION_RANGES, LENDER_TYPE_DISTRIBUTION, LENDER_SEARCH } from '@/lib/features/loanLender/constants/loanConstants';
-import * as SliderPrimitive from '@radix-ui/react-slider';
+import { SEASONS_PER_YEAR } from '@/lib/constants/timeConstants';
 
 interface LenderSearchOptionsModalProps {
   isOpen: boolean;
@@ -19,86 +19,6 @@ interface LenderSearchOptionsModalProps {
 }
 
 const LENDER_TYPES = Object.keys(LENDER_TYPE_DISTRIBUTION) as LenderType[];
-
-// Dual slider component for range selection
-const DualSlider: React.FC<{
-  value: [number, number];
-  min: number;
-  max: number;
-  step?: number;
-  rangeLabel: string;
-  formatValue: (value: number) => string;
-  inputScale?: number;
-  onChange: (value: [number, number]) => void;
-}> = ({ value, min, max, step = 1, rangeLabel, formatValue, inputScale = 1, onChange }) => {
-  const scaled = (number: number) => Number((number * inputScale).toFixed(6));
-  const [drafts, setDrafts] = useState<[string, string]>([String(scaled(value[0])), String(scaled(value[1]))]);
-  React.useEffect(() => setDrafts([String(scaled(value[0])), String(scaled(value[1]))]), [value[0], value[1], inputScale]);
-
-  const updateDraft = (index: 0 | 1, rawValue: string) => {
-    setDrafts((current) => index === 0 ? [rawValue, current[1]] : [current[0], rawValue]);
-  };
-
-  const commitDraft = (index: 0 | 1) => {
-    const rawValue = drafts[index];
-    if (!rawValue.trim()) {
-      setDrafts([String(scaled(value[0])), String(scaled(value[1]))]);
-      return;
-    }
-    const parsedValue = Number(rawValue) / inputScale;
-    if (!Number.isFinite(parsedValue)) return;
-    const snappedValue = Math.min(max, Math.max(min, min + Math.round((parsedValue - min) / step) * step));
-    const nextRange: [number, number] = index === 0
-      ? [Math.min(snappedValue, value[1]), value[1]]
-      : [value[0], Math.max(snappedValue, value[0])];
-    onChange(nextRange);
-    setDrafts([String(scaled(nextRange[0])), String(scaled(nextRange[1]))]);
-  };
-
-  return (
-    <div className="space-y-2">
-      <SliderPrimitive.Root
-        min={min}
-        max={max}
-        step={step}
-        value={value}
-        onValueChange={(next) => onChange([next[0] as number, next[1] as number])}
-        className="relative flex h-11 w-full touch-none select-none items-center"
-      >
-        <SliderPrimitive.Track className="relative h-2 grow rounded-full bg-gray-700">
-          <SliderPrimitive.Range className="absolute h-full rounded-full bg-blue-500" />
-        </SliderPrimitive.Track>
-        <SliderPrimitive.Thumb aria-label={`Minimum ${rangeLabel}`} aria-valuetext={formatValue(value[0])} className="block size-6 rounded-full border border-gray-300 bg-white focus:outline-none focus:ring-2 focus:ring-blue-400" />
-        <SliderPrimitive.Thumb aria-label={`Maximum ${rangeLabel}`} aria-valuetext={formatValue(value[1])} className="block size-6 rounded-full border border-gray-300 bg-white focus:outline-none focus:ring-2 focus:ring-blue-400" />
-      </SliderPrimitive.Root>
-      <div className="grid grid-cols-2 gap-3">
-        {([0, 1] as const).map((index) => (
-          <label key={index} className="block min-w-0 space-y-1 text-xs text-gray-300">
-            <span>{index === 0 ? 'Minimum' : 'Maximum'}</span>
-            <input
-              type="number"
-              inputMode="decimal"
-              aria-label={`${index === 0 ? 'Minimum' : 'Maximum'} ${rangeLabel}`}
-              min={scaled(index === 0 ? min : value[0])}
-              max={scaled(index === 0 ? value[1] : max)}
-              step={scaled(step)}
-              value={drafts[index]}
-              onChange={(event) => updateDraft(index, event.target.value)}
-              onBlur={() => commitDraft(index)}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter') {
-                  event.preventDefault();
-                  commitDraft(index);
-                }
-              }}
-              className="min-h-11 w-full min-w-0 rounded-md border border-gray-600 bg-gray-900 px-3 text-sm text-white"
-            />
-          </label>
-        ))}
-      </div>
-    </div>
-  );
-};
 
 export const LenderSearchOptionsModal: React.FC<LenderSearchOptionsModalProps> = ({
   isOpen,
@@ -119,9 +39,7 @@ export const LenderSearchOptionsModal: React.FC<LenderSearchOptionsModalProps> =
   const [maxAllowedLoanAmount, setMaxAllowedLoanAmount] = useState<number>(LOAN_AMOUNT_RANGES.MAX);
   const [isCalculatingMax, setIsCalculatingMax] = useState(false);
 
-  // Sync local state with options
-  const [loanAmountRange, setLoanAmountRange] = useState<[number, number]>([LOAN_AMOUNT_RANGES.MIN, LOAN_AMOUNT_RANGES.MAX]);
-  const [durationRange, setDurationRange] = useState<[number, number]>([LOAN_DURATION_RANGES.MIN, LOAN_DURATION_RANGES.MAX]);
+  const { loanAmountRange, durationRange } = options;
 
   // Loan parameter state (when selectedLender is provided)
   const [loanAmount, setLoanAmount] = useState(selectedLender?.minLoanAmount || LOAN_AMOUNT_RANGES.MIN);
@@ -195,7 +113,6 @@ export const LenderSearchOptionsModal: React.FC<LenderSearchOptionsModalProps> =
             Math.min(loanAmountRange[0], finalMax),
             finalMax
           ];
-          setLoanAmountRange(newRange);
           setOptions(prev => ({ ...prev, loanAmountRange: newRange }));
         }
 
@@ -223,7 +140,7 @@ export const LenderSearchOptionsModal: React.FC<LenderSearchOptionsModalProps> =
       totalCost,
       totalWork
     });
-  }, [options, loanAmountRange, durationRange, maxAllowedLoanAmount]);
+  }, [options]);
 
   // Handle submit
   const handleSubmit = async () => {
@@ -278,9 +195,9 @@ export const LenderSearchOptionsModal: React.FC<LenderSearchOptionsModalProps> =
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => { if (!open) onClose(); }}>
-      <DialogContent aria-describedby={undefined}
+      <DialogContent overlayClassName="lg:bg-black/50" aria-describedby={undefined}
         onOpenAutoFocus={() => { returnFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null; }}
-        onCloseAutoFocus={(event) => { event.preventDefault(); returnFocusRef.current?.focus(); }} className="bg-gray-900 text-white w-[calc(100vw-1rem)] max-w-4xl max-h-[calc(100dvh-1rem)] gap-0 p-0 overflow-hidden flex flex-col [&>button]:hidden">
+        onCloseAutoFocus={(event) => { event.preventDefault(); returnFocusRef.current?.focus(); }} className="bg-gray-900 text-white w-[calc(100vw-1rem)] max-w-4xl max-h-[calc(100dvh-1rem)] lg:max-h-[90vh] gap-0 p-0 short-screen-form overflow-hidden flex flex-col [&>button]:hidden">
         {/* Header */}
         <div className="flex shrink-0 justify-between items-start gap-2 p-3 sm:p-6 border-b border-gray-700">
           <div>
@@ -296,7 +213,7 @@ export const LenderSearchOptionsModal: React.FC<LenderSearchOptionsModalProps> =
           </div>
           <button
             onClick={onClose}
-            aria-label="Close dialog" className="flex min-h-11 min-w-11 shrink-0 items-center justify-center text-gray-400 hover:text-white text-2xl leading-none"
+            aria-label="Close dialog" className="flex max-lg:min-h-11 max-lg:min-w-11 shrink-0 items-center justify-center text-gray-400 hover:text-white text-2xl leading-none"
           >
             <X className="h-6 w-6" />
           </button>
@@ -355,22 +272,12 @@ export const LenderSearchOptionsModal: React.FC<LenderSearchOptionsModalProps> =
                           step={1000}
                           className="w-full"
                         />
-                          <label className="block text-sm text-gray-300">
-                            Loan amount
-                            <input type="number" inputMode="numeric" key={loanAmount} defaultValue={loanAmount}
-                              min={selectedLender.minLoanAmount} max={maxAllowedLoanAmount} step={1000}
-                              onKeyDown={(event) => { if (event.key === 'Enter') event.currentTarget.blur(); }}
-                              onBlur={(event) => {
-                                const value = event.currentTarget.valueAsNumber;
-                                if (Number.isFinite(value)) {
-                                  const next = Math.min(maxAllowedLoanAmount, Math.max(selectedLender.minLoanAmount, selectedLender.minLoanAmount + Math.round((value - selectedLender.minLoanAmount) / 1000) * 1000));
-                                  setLoanAmount(next);
-                                  event.currentTarget.value = String(next);
-                                } else { event.currentTarget.value = String(loanAmount); }
-                              }}
-                              className="mt-1 min-h-11 w-full rounded border border-gray-600 bg-gray-800 px-3 py-2 text-base text-white" />
-                          </label>
-                        <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 text-sm text-gray-400">
+                        <label className="block text-sm text-gray-300 lg:sr-only lg:focus-within:not-sr-only">
+                          Loan amount
+                          <PreciseNumberInput label="Loan amount" value={loanAmount} onCommit={setLoanAmount}
+                            min={selectedLender.minLoanAmount} max={maxAllowedLoanAmount} step={1000} />
+                        </label>
+                        <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 lg:flex-nowrap lg:gap-0 text-sm text-gray-400">
                           <span>{formatNumber(selectedLender.minLoanAmount, { currency: true })}</span>
                           <span className="font-medium text-white">{formatNumber(loanAmount, { currency: true })}</span>
                           <span className="font-medium text-blue-400">
@@ -398,26 +305,16 @@ export const LenderSearchOptionsModal: React.FC<LenderSearchOptionsModalProps> =
                       step={1}
                       className="w-full"
                     />
-                          <label className="block text-sm text-gray-300">
-                            Duration in seasons
-                            <input type="number" inputMode="numeric" key={durationSeasons} defaultValue={durationSeasons}
-                              min={selectedLender.minDurationSeasons} max={selectedLender.maxDurationSeasons} step={1}
-                              onKeyDown={(event) => { if (event.key === 'Enter') event.currentTarget.blur(); }}
-                              onBlur={(event) => {
-                                const value = event.currentTarget.valueAsNumber;
-                                if (Number.isFinite(value)) {
-                                  const next = Math.min(selectedLender.maxDurationSeasons, Math.max(selectedLender.minDurationSeasons, selectedLender.minDurationSeasons + Math.round((value - selectedLender.minDurationSeasons) / 1) * 1));
-                                  setDurationSeasons(next);
-                                  event.currentTarget.value = String(next);
-                                } else { event.currentTarget.value = String(durationSeasons); }
-                              }}
-                              className="mt-1 min-h-11 w-full rounded border border-gray-600 bg-gray-800 px-3 py-2 text-base text-white" />
-                          </label>
-                      <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 text-sm text-gray-400">
-                        <span>{formatNumber(selectedLender.minDurationSeasons / 4, { smartDecimals: true })} years</span>
-                        <span className="font-medium text-white">{formatNumber(durationSeasons / 4, { smartDecimals: true })} years</span>
-                        <span>{formatNumber(selectedLender.maxDurationSeasons / 4, { smartDecimals: true })} years</span>
-                      </div>
+                    <label className="block text-sm text-gray-300 lg:sr-only lg:focus-within:not-sr-only">
+                      Duration in seasons
+                      <PreciseNumberInput label="Duration in seasons" value={durationSeasons} onCommit={setDurationSeasons}
+                        min={selectedLender.minDurationSeasons} max={selectedLender.maxDurationSeasons} step={1} />
+                    </label>
+                    <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 lg:flex-nowrap lg:gap-0 text-sm text-gray-400">
+                      <span>{formatNumber(selectedLender.minDurationSeasons / SEASONS_PER_YEAR, { smartDecimals: true })} years</span>
+                      <span className="font-medium text-white">{formatNumber(durationSeasons / SEASONS_PER_YEAR, { smartDecimals: true })} years</span>
+                      <span>{formatNumber(selectedLender.maxDurationSeasons / SEASONS_PER_YEAR, { smartDecimals: true })} years</span>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -471,16 +368,23 @@ export const LenderSearchOptionsModal: React.FC<LenderSearchOptionsModalProps> =
                   </label>
                   <input
                     type="range"
+                    aria-label="Number of offers"
                     min="1"
-                            max={LENDER_SEARCH.MAX_OFFERS}
+                    max={LENDER_SEARCH.MAX_OFFERS}
                     step="1"
                     value={options.numberOfOffers}
                     onChange={(e) => setOptions(prev => ({ ...prev, numberOfOffers: Number(e.target.value) }))}
-                    className="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer slider"
+                    className="w-full cursor-pointer accent-blue-500 max-lg:min-h-11 lg:h-2 lg:appearance-none lg:rounded-lg lg:bg-gray-700 slider"
+                  />
+                  <PreciseNumberInput
+                    label="Number of offers precise value" value={options.numberOfOffers}
+                    min={1} max={LENDER_SEARCH.MAX_OFFERS} step={1}
+                    onCommit={numberOfOffers => setOptions(previous => ({ ...previous, numberOfOffers }))}
+                    className="mt-2 max-lg:min-h-11 w-full rounded border border-gray-600 bg-gray-800 p-2 text-base text-white lg:sr-only lg:focus:not-sr-only"
                   />
                   <div className="flex justify-between text-xs text-gray-400 mt-1">
                     <span>1 offer</span>
-                          <span>{LENDER_SEARCH.MAX_OFFERS} offers</span>
+                    <span>{LENDER_SEARCH.MAX_OFFERS} offers</span>
                   </div>
                   <p className="text-xs text-gray-400 mt-2">
                     Request multiple loan offers from different lenders. More offers increase search cost and time.
@@ -545,17 +449,14 @@ export const LenderSearchOptionsModal: React.FC<LenderSearchOptionsModalProps> =
                         <div className="text-xs text-gray-400 py-2">Calculating borrowing limit...</div>
                       ) : (
                         <>
-                          <DualSlider
+                          <SearchRange
+                            label="loan amount" color="blue"
                             value={loanAmountRange}
                             min={LOAN_AMOUNT_RANGES.MIN}
                             max={maxAllowedLoanAmount}
                             step={LOAN_AMOUNT_RANGES.STEP}
-                            rangeLabel="loan amount"
-                            formatValue={(value) => formatNumber(value, { currency: true })}
-                            onChange={(value) => {
-                              setLoanAmountRange([value[0], value[1]]);
-                              setOptions(prev => ({ ...prev, loanAmountRange: [value[0], value[1]] }));
-                            }}
+                            formatValue={value => formatNumber(value, { currency: true })}
+                            onChange={loanAmountRange => setOptions(prev => ({ ...prev, loanAmountRange }))}
                           />
                           <div className="flex justify-between text-xs text-gray-400 mt-1">
                             <span>{formatNumber(LOAN_AMOUNT_RANGES.MIN, { currency: true })}</span>
@@ -575,24 +476,22 @@ export const LenderSearchOptionsModal: React.FC<LenderSearchOptionsModalProps> =
                     {/* Duration Range */}
                     <div>
                       <label className="block text-sm font-medium text-white mb-2">
-                        Duration Range: {formatNumber(durationRange[0] / 4, { smartDecimals: true })} - {formatNumber(durationRange[1] / 4, { smartDecimals: true })} years
+                        Duration Range: {formatNumber(durationRange[0] / SEASONS_PER_YEAR, { smartDecimals: true })} - {formatNumber(durationRange[1] / SEASONS_PER_YEAR, { smartDecimals: true })} years
                       </label>
-                      <DualSlider
-                        value={durationRange}
-                        min={LOAN_DURATION_RANGES.MIN}
-                        max={LOAN_DURATION_RANGES.MAX}
-                        step={LOAN_DURATION_RANGES.STEP}
-                        rangeLabel="loan duration in years"
-                        inputScale={0.25}
-                        formatValue={(value) => `${formatNumber(value / 4, { smartDecimals: true })} years`}
-                        onChange={(value) => {
-                          setDurationRange([value[0], value[1]]);
-                          setOptions(prev => ({ ...prev, durationRange: [value[0], value[1]] }));
-                        }}
+                      <SearchRange
+                        label="loan duration in years" color="blue"
+                        value={[durationRange[0] / SEASONS_PER_YEAR, durationRange[1] / SEASONS_PER_YEAR]}
+                        min={LOAN_DURATION_RANGES.MIN / SEASONS_PER_YEAR}
+                        max={LOAN_DURATION_RANGES.MAX / SEASONS_PER_YEAR}
+                        step={LOAN_DURATION_RANGES.STEP / SEASONS_PER_YEAR}
+                        formatValue={years => `${formatNumber(years, { smartDecimals: true })} years`}
+                        onChange={([min, max]) => setOptions(prev => ({
+                          ...prev, durationRange: [min * SEASONS_PER_YEAR, max * SEASONS_PER_YEAR],
+                        }))}
                       />
                       <div className="flex justify-between text-xs text-gray-400 mt-1">
-                        <span>{formatNumber(LOAN_DURATION_RANGES.MIN / 4, { smartDecimals: true })} years</span>
-                        <span>{formatNumber(LOAN_DURATION_RANGES.MAX / 4, { smartDecimals: true })} years</span>
+                        <span>{formatNumber(LOAN_DURATION_RANGES.MIN / SEASONS_PER_YEAR, { smartDecimals: true })} years</span>
+                        <span>{formatNumber(LOAN_DURATION_RANGES.MAX / SEASONS_PER_YEAR, { smartDecimals: true })} years</span>
                       </div>
                     </div>
                   </div>
@@ -648,10 +547,10 @@ export const LenderSearchOptionsModal: React.FC<LenderSearchOptionsModalProps> =
                         </div>
                         <div className="text-center">
                           <div className="text-sm font-medium text-white">
-                            Duration: {formatNumber(durationRange[0] / 4, { smartDecimals: true })} - {formatNumber(durationRange[1] / 4, { smartDecimals: true })} years
+                            Duration: {formatNumber(durationRange[0] / SEASONS_PER_YEAR, { smartDecimals: true })} - {formatNumber(durationRange[1] / SEASONS_PER_YEAR, { smartDecimals: true })} years
                           </div>
                           <div className="text-xs text-gray-300">
-                            Range: {formatNumber((durationRange[1] - durationRange[0]) / 4, { smartDecimals: true })} years
+                            Range: {formatNumber((durationRange[1] - durationRange[0]) / SEASONS_PER_YEAR, { smartDecimals: true })} years
                           </div>
                         </div>
                       </div>
@@ -678,25 +577,25 @@ export const LenderSearchOptionsModal: React.FC<LenderSearchOptionsModalProps> =
                 <div>
                   <h3 className="text-lg font-medium text-white mb-4">Search Criteria</h3>
                   <div className="bg-gray-800 rounded-lg p-4 space-y-2 text-sm">
-                    <div className="flex flex-wrap justify-between gap-x-3 gap-y-1">
+                    <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 lg:flex-nowrap lg:gap-0">
                       <span className="text-gray-400">Offers:</span>
                       <span className="text-white">{options.numberOfOffers}</span>
                     </div>
-                    <div className="flex flex-wrap justify-between gap-x-3 gap-y-1">
+                    <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 lg:flex-nowrap lg:gap-0">
                       <span className="text-gray-400">Lender Types:</span>
                       <span className="text-white">
                         {options.lenderTypes.length === 0 ? 'All' : `${options.lenderTypes.length} selected`}
                       </span>
                     </div>
-                    <div className="flex flex-wrap justify-between gap-x-3 gap-y-1">
+                    <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 lg:flex-nowrap lg:gap-0">
                       <span className="text-gray-400">Amount Range:</span>
                       <span className="text-white">{formatNumber(loanAmountRange[0], { currency: true })} - {formatNumber(loanAmountRange[1], { currency: true })}</span>
                     </div>
-                    <div className="flex flex-wrap justify-between gap-x-3 gap-y-1">
+                    <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 lg:flex-nowrap lg:gap-0">
                       <span className="text-gray-400">Duration Range:</span>
-                      <span className="text-white">{formatNumber(durationRange[0] / 4, { smartDecimals: true })} - {formatNumber(durationRange[1] / 4, { smartDecimals: true })} years</span>
+                      <span className="text-white">{formatNumber(durationRange[0] / SEASONS_PER_YEAR, { smartDecimals: true })} - {formatNumber(durationRange[1] / SEASONS_PER_YEAR, { smartDecimals: true })} years</span>
                     </div>
-                    <div className="flex flex-wrap justify-between gap-x-3 gap-y-1">
+                    <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 lg:flex-nowrap lg:gap-0">
                       <span className="text-gray-400">Available Funds:</span>
                       <span className="text-white">{formatNumber(gameState.money || 0, { currency: true })}</span>
                     </div>
@@ -725,8 +624,8 @@ export const LenderSearchOptionsModal: React.FC<LenderSearchOptionsModalProps> =
           <Button
             onClick={handleSubmit}
             className={selectedLender 
-              ? "min-h-11 h-auto whitespace-normal bg-blue-600 hover:bg-blue-700 text-white"
-              : "min-h-11 h-auto whitespace-normal bg-green-600 hover:bg-green-700 text-white"
+              ? "max-lg:min-h-11 max-lg:h-auto whitespace-normal bg-blue-600 hover:bg-blue-700 text-white"
+              : "max-lg:min-h-11 max-lg:h-auto whitespace-normal bg-green-600 hover:bg-green-700 text-white"
             }
             disabled={isSubmitting || (!selectedLender && previewStats.totalCost > 0 && (gameState.money || 0) < previewStats.totalCost)}
           >

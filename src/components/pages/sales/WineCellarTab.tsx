@@ -1037,7 +1037,7 @@ onWineDetailsClick
         <label className="grid min-w-0 gap-1 text-xs text-gray-600">
           Sort wines by
           <Select value={cellarSortConfig ? String(cellarSortConfig.key) : ''} onValueChange={(key) => handleCellarSort(key as keyof WineBatch)}>
-            <SelectTrigger className="min-h-11 min-w-0 bg-white" aria-label="Sort wines by">
+            <SelectTrigger className="max-lg:min-h-11 min-w-0 bg-white" aria-label="Sort wines by">
               <SelectValue placeholder="Choose a field" />
             </SelectTrigger>
             <SelectContent>
@@ -1170,7 +1170,7 @@ onWineDetailsClick
  onClick={(e) => e.stopPropagation()}
  onFocus={(e) => e.stopPropagation()}
  onMouseDown={(e) => e.stopPropagation()}
- aria-label={`Asking price for ${wine.grape} ${wine.harvestStartDate.year}`} inputMode="decimal" className="min-h-11 w-24 px-2 py-1 border rounded text-base"
+ aria-label={`Asking price for ${wine.grape} ${wine.harvestStartDate.year}`} inputMode="decimal" className="max-lg:min-h-11 w-24 px-2 py-1 border rounded text-base lg:text-sm"
  />
  <Pencil className="h-4 w-4 text-gray-500" />
  <button
@@ -1179,7 +1179,7 @@ onWineDetailsClick
  void handlePriceSave(wine);
  }}
  disabled={!hasPendingPriceChange(wine)}
- className={`inline-flex min-h-11 min-w-11 items-center justify-center text-xs px-2 py-1 rounded border ${
+ className={`inline-flex max-lg:min-h-11 max-lg:min-w-11 items-center justify-center text-xs px-2 py-1 rounded border ${
  hasPendingPriceChange(wine)
  ? 'border-green-200 text-green-700 hover:bg-green-50'
  : 'border-gray-200 text-gray-400 cursor-not-allowed'
@@ -1194,7 +1194,7 @@ onWineDetailsClick
  e.stopPropagation();
  handlePriceCancel(wine.id);
  }}
- className="inline-flex min-h-11 min-w-11 items-center justify-center text-xs px-2 py-1 rounded border border-gray-200 text-gray-600 hover:bg-gray-50"
+ className="inline-flex max-lg:min-h-11 max-lg:min-w-11 items-center justify-center text-xs px-2 py-1 rounded border border-gray-200 text-gray-600 hover:bg-gray-50"
  title="Reset Input"
  >
  <RotateCcw className="h-4 w-4" />

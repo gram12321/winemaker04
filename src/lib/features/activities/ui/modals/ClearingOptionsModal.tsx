@@ -149,7 +149,7 @@ const ClearingOptionsModal: React.FC<ClearingOptionsModalProps> = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => { if (!open) onClose(); }}>
-      <DialogContent onPointerDownOutside={(event) => event.preventDefault()} aria-describedby={undefined} className="bg-white rounded-lg shadow-xl max-w-md w-full  overflow-hidden flex flex-col scrollbar-styled w-[calc(100%-1rem)] max-h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-1rem)] min-w-0 gap-0 p-0">
+      <DialogContent onPointerDownOutside={(event) => event.preventDefault()} aria-describedby={undefined} overlayClassName="lg:bg-black/50" className="bg-white rounded-lg shadow-xl max-w-md w-full short-screen-form overflow-hidden flex flex-col scrollbar-styled w-[calc(100%-1rem)] max-h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-1rem)] lg:max-h-[90vh] min-w-0 gap-0 p-0 lg:block lg:overflow-y-auto">
         {/* Header */}
         <div className="flex justify-between items-start shrink-0 gap-3 p-4 pr-16 sm:p-6 sm:pr-16 border-b">
           <DialogTitle className="text-xl font-bold text-gray-900">
@@ -158,7 +158,7 @@ const ClearingOptionsModal: React.FC<ClearingOptionsModalProps> = ({
         </div>
 
         {/* Content */}
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6 space-y-6">
+        <div className="min-h-0 flex-1 overflow-y-auto lg:overflow-visible overscroll-contain scrollbar-styled p-4 sm:p-6 space-y-6">
           <p className="text-gray-600">
             Select clearing tasks to improve the health of this {vineyard.hectares} hectare vineyard.
           </p>
@@ -182,7 +182,7 @@ const ClearingOptionsModal: React.FC<ClearingOptionsModalProps> = ({
             if (seasonalWarnings.length > 0) {
               return (
                 <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-4">
-                  <div className="flex min-h-11 items-center">
+                  <div className="flex max-lg:min-h-11 items-center">
                     <div className="text-blue-600 mr-2">❄️</div>
                     <div className="text-sm text-blue-800">
                       <strong>Seasonal Restrictions:</strong> {seasonalWarnings.join(", ")}. You can still perform vine uprooting and replanting tasks.
@@ -195,7 +195,7 @@ const ClearingOptionsModal: React.FC<ClearingOptionsModalProps> = ({
             if (warnings.length > 0) {
               return (
                 <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3 mb-4">
-                  <div className="flex min-h-11 items-center">
+                  <div className="flex max-lg:min-h-11 items-center">
                     <div className="text-yellow-600 mr-2">⚠️</div>
                     <div className="text-sm text-yellow-800">
                       <strong>Yearly Limits:</strong> {warnings.join(", ")}. You can still perform vine uprooting and replanting tasks.
@@ -233,7 +233,7 @@ const ClearingOptionsModal: React.FC<ClearingOptionsModalProps> = ({
             <h3 className="font-medium text-gray-900">Clearing Tasks</h3>
             
             {/* Clear Vegetation */}
-            <div className="flex min-h-11 items-center">
+            <div className="flex max-lg:min-h-11 items-center">
               <input
                 type="checkbox"
                 id="clear-vegetation"
@@ -253,7 +253,7 @@ const ClearingOptionsModal: React.FC<ClearingOptionsModalProps> = ({
             </div>
             
             {/* Remove Debris */}
-            <div className="flex min-h-11 items-center">
+            <div className="flex max-lg:min-h-11 items-center">
               <input
                 type="checkbox"
                 id="remove-debris"
@@ -272,7 +272,7 @@ const ClearingOptionsModal: React.FC<ClearingOptionsModalProps> = ({
             </div>
             
             {/* Uproot Vines */}
-            <div className="flex min-h-11 items-center">
+            <div className="flex max-lg:min-h-11 items-center">
               <input
                 type="checkbox"
                 id="uproot-vines"
@@ -291,7 +291,7 @@ const ClearingOptionsModal: React.FC<ClearingOptionsModalProps> = ({
             </div>
             
             {/* Replant Vines */}
-            <div className="flex min-h-11 items-center">
+            <div className="flex max-lg:min-h-11 items-center">
               <input
                 type="checkbox"
                 id="replant-vines"
@@ -322,12 +322,12 @@ const ClearingOptionsModal: React.FC<ClearingOptionsModalProps> = ({
                   step={5}
                   value={options.replantingIntensity}
                   onChange={(e) => handleSliderChange(parseInt(e.target.value))}
-                  className="min-h-11 w-full cursor-pointer accent-green-600"
+                  className="max-lg:min-h-11 w-full cursor-pointer accent-green-600 lg:h-2 lg:appearance-none lg:rounded-lg lg:bg-gray-200"
                 />
                 <input
                   type="number"
                   aria-label="Replanting intensity precise percent"
-                  className="min-h-11 w-full rounded border p-2 text-base"
+                  className="max-lg:min-h-11 w-full rounded border p-2 text-base lg:sr-only lg:focus:not-sr-only"
                   min={0}
                   max={100}
                   step={5}
@@ -445,7 +445,7 @@ const ClearingOptionsModal: React.FC<ClearingOptionsModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="shrink-0 flex flex-col sm:flex-row sm:justify-end gap-2 p-4 sm:p-6 border-t [&_button]:min-h-11 bg-gray-50">
+        <div className="shrink-0 flex flex-col sm:flex-row sm:justify-end gap-2 p-4 sm:p-6 border-t max-lg:[&_button]:min-h-11 bg-gray-50">
           <button
             onClick={onClose}
             className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50"

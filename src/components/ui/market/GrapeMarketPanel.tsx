@@ -226,6 +226,10 @@ export const GrapeMarketPanel: React.FC<GrapeMarketPanelProps> = ({ onClose, sou
     return Array.from(new Set(offers.map((offer) => offer.grapeVariety))).sort();
   }, [offers]);
 
+  const getOfferQuantity = useCallback((offer: BuyGrapeMarketOffer): number => {
+    return Math.max(1, Math.min(purchaseQuantityByOfferId[offer.id] ?? 100, offer.availableKg));
+  }, [purchaseQuantityByOfferId]);
+
   const filteredAndSortedOffers = useMemo(() => {
     const filtered = offers.filter((offer) => {
       if (!isBuyMarketOfferInSourceFilter(offer, sourceFilter)) return false;
@@ -261,7 +265,7 @@ export const GrapeMarketPanel: React.FC<GrapeMarketPanelProps> = ({ onClose, sou
     });
 
     return sorted;
-  }, [grapeFilter, offers, sortDirection, sortKey, stateFilter]);
+  }, [getOfferQuantity, grapeFilter, offers, sortDirection, sortKey, sourceFilter, stateFilter]);
 
   const handleSort = useCallback((columnKey: string) => {
     if (sortKey !== columnKey) {
@@ -295,15 +299,6 @@ export const GrapeMarketPanel: React.FC<GrapeMarketPanelProps> = ({ onClose, sou
     if (!selectedOfferId) return filteredAndSortedOffers[0] ?? null;
     return filteredAndSortedOffers.find((offer) => offer.id === selectedOfferId) ?? filteredAndSortedOffers[0] ?? null;
   }, [filteredAndSortedOffers, selectedOfferId]);
-
-  const getOfferQuantity = useCallback((offer: BuyGrapeMarketOffer): number => {
-    const current = purchaseQuantityByOfferId[offer.id];
-    if (typeof current !== 'number') {
-      return Math.min(100, Math.max(1, offer.availableKg));
-    }
-
-    return Math.max(1, Math.min(current, offer.availableKg));
-  }, [purchaseQuantityByOfferId]);
 
   const selectedPurchaseKg = useMemo(() => {
     if (!selectedOffer) return 1;
@@ -339,23 +334,6 @@ export const GrapeMarketPanel: React.FC<GrapeMarketPanelProps> = ({ onClose, sou
     const safeQty = Math.max(1, Math.min(selectedPurchaseKg, selectedOffer.availableKg));
     return priceBreakdown.finalPricePerKg * safeQty;
   }, [priceBreakdown, selectedOffer, selectedPurchaseKg]);
-
-  const headerWithTooltip = useCallback((label: string, tooltip: string) => (
-    <span className="inline-flex items-center gap-1">
-      <span>{label}</span>
-      <UnifiedTooltip
-        title={label}
-        content={<span className="text-xs leading-snug">{tooltip}</span>}
-      >
-        <span
-          className="inline-flex h-4 w-4 items-center justify-center rounded-full border border-gray-600 text-[10px] text-gray-300"
-          onClick={(event) => event.stopPropagation()}
-        >
-          ?
-        </span>
-      </UnifiedTooltip>
-    </span>
-  ), []);
 
   const columns = useMemo<MarketOfferTableColumn<BuyGrapeMarketOffer>[]>(() => [
     {
@@ -403,15 +381,15 @@ export const GrapeMarketPanel: React.FC<GrapeMarketPanelProps> = ({ onClose, sou
     },
     {
       key: 'quality',
-      header: headerWithTooltip('Quality', 'Higher grape quality, structure, and taste usually increase bulk price and improve the wine’s potential.'),
+      header: 'Quality', description: 'Higher grape quality, structure, and taste usually increase bulk price and improve the wine’s potential.',
       sortable: true,
       mobileSummary: true,
       className: 'w-[13%] text-right min-w-[130px]',
       render: (offer) => (
         <div>
           <div className={`font-medium ${getColorClass(offer.qualityScore)}`}>{Math.round(offer.qualityScore * 100)}%</div>
-          <div className="text-[11px] text-gray-400 whitespace-nowrap">{getQualityCategory(offer.qualityScore)}</div>
-          <div className="mt-0.5 text-[10px] text-emerald-200 whitespace-nowrap">
+          <div className="text-[11px] text-gray-400 lg:whitespace-nowrap">{getQualityCategory(offer.qualityScore)}</div>
+          <div className="mt-0.5 text-[10px] text-emerald-200 lg:whitespace-nowrap">
             Struct {Math.round(offer.previewBatch.structureIndex * 100)}% · Taste {Math.round(offer.previewBatch.tasteQualityIndex * 100)}%
           </div>
         </div>
@@ -419,7 +397,7 @@ export const GrapeMarketPanel: React.FC<GrapeMarketPanelProps> = ({ onClose, sou
     },
     {
       key: 'features',
-      header: headerWithTooltip('Features & Risks', 'Positive manifested features, such as Terroir Expression, usually increase bulk price. Pending risks reduce it. Green shows a present feature; amber shows risk chance.'),
+      header: 'Features & Risks', description: 'Positive manifested features, such as Terroir Expression, usually increase bulk price. Pending risks reduce it. Green shows a present feature; amber shows risk chance.',
       sortable: false,
       className: 'w-[13%] text-right min-w-[130px]',
       render: (offer) => <MarketFeatureSignals offer={offer} />,
@@ -439,10 +417,10 @@ export const GrapeMarketPanel: React.FC<GrapeMarketPanelProps> = ({ onClose, sou
       ),
     },
     {
-      key: 'action',
-      header: headerWithTooltip('Quantity', 'Purchase quantity selected for this offer. You can sort by the amount you plan to buy.'),
+      key: 'quantity',
+      header: 'Quantity', description: 'Purchase quantity selected for this offer. You can sort by the amount you plan to buy.',
       sortable: true,
-      mobileSummary: true,
+      mobileSummary: 'full',
       className: 'w-[16%] text-right min-w-[150px]',
       render: (offer) => (
         <div className="space-y-1" onClick={(event) => event.stopPropagation()}>
@@ -450,6 +428,7 @@ export const GrapeMarketPanel: React.FC<GrapeMarketPanelProps> = ({ onClose, sou
             quantity={getOfferQuantity(offer)}
             maxQuantity={offer.availableKg}
             onQuantityChange={(quantity) => {
+              setSelectedOfferId(offer.id);
               const safe = Math.max(1, Math.min(Math.round(quantity), offer.availableKg));
               setPurchaseQuantityByOfferId((current) => ({
                 ...current,
@@ -467,10 +446,10 @@ export const GrapeMarketPanel: React.FC<GrapeMarketPanelProps> = ({ onClose, sou
         </div>
       ),
     },
-  ], [errorByOfferId, getOfferQuantity, headerWithTooltip, loading]);
+  ], [errorByOfferId, getOfferQuantity, loading]);
 
   return <>
-        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain p-3 pb-4 sm:p-0">
+        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain p-3 pb-4 scrollbar-styled sm:p-0 lg:overflow-visible">
           <div className="grid grid-cols-1 xl:grid-cols-3 gap-3 items-start">
             {selectedOffer?.demandFactors ? (
               <div className="rounded border border-cyan-800/70 bg-cyan-950/20 p-3">
@@ -520,7 +499,7 @@ export const GrapeMarketPanel: React.FC<GrapeMarketPanelProps> = ({ onClose, sou
             {priceBreakdown && selectedOffer ? (
               <div className="bg-gray-800 rounded p-3 text-sm border border-gray-700/70">
                 <div className="text-xs text-gray-400 font-medium uppercase tracking-wide mb-3">Purchase Summary</div>
-                <div className="flex flex-wrap items-end justify-between gap-3 border-b border-gray-700 pb-3">
+                <div className="flex flex-wrap items-end justify-between gap-3 border-b border-gray-700 pb-3 lg:flex-nowrap">
                   <div>
                     <PriceCalculationTooltip breakdown={priceBreakdown}>
                       <div className="text-2xl font-bold text-amber-300 cursor-help underline decoration-dotted underline-offset-4">{formatNumber(priceBreakdown.finalPricePerKg, { currency: true, decimals: 2 })}<span className="ml-1 text-sm font-normal text-gray-400 no-underline">/kg</span></div>
@@ -533,13 +512,18 @@ export const GrapeMarketPanel: React.FC<GrapeMarketPanelProps> = ({ onClose, sou
                   </div>
                 </div>
 
-                <details open={!isMobile} className="mt-3">
+                <details open={!isMobile} className="mt-3 lg:[&[open]>summary]:hidden">
                 <summary className="cursor-pointer text-xs font-medium text-gray-300">Price factors and relationship impact</summary>
                 {(() => {
                   const drivers = getPriceDriverSummary(priceBreakdown);
                   return (
                     <div className="mt-2 text-xs">
-                      <div className="text-gray-400">Price drivers</div>
+                      <UnifiedTooltip
+                        title="What affects bulk price?"
+                        content={<span className="text-xs leading-snug">Wine potential, market conditions, your relationship with the seller, and processing stage can move the final price. Winepedia explains the usual direction of each factor without exposing the formula.</span>}
+                      >
+                        <span className="cursor-help text-gray-400 underline decoration-dotted underline-offset-2">Price drivers</span>
+                      </UnifiedTooltip>
                       {drivers.increases.length > 0 && <div className="mt-1 text-amber-200">Higher: {drivers.increases.join(' · ')}</div>}
                       {drivers.reduces.length > 0 && <div className="mt-1 text-emerald-200">Lower: {drivers.reduces.join(' · ')}</div>}
                       {drivers.increases.length === 0 && drivers.reduces.length === 0 && <div className="mt-1 text-gray-300">Close to the normal market price.</div>}
@@ -563,11 +547,11 @@ export const GrapeMarketPanel: React.FC<GrapeMarketPanelProps> = ({ onClose, sou
           </div>
 
           <div className="flex flex-wrap items-end justify-between gap-2">
-            <p className="text-sm font-semibold text-white">Grapes · {displayedOffers.length} offers</p>
-            <div className="grid min-w-0 flex-1 grid-cols-2 gap-2 sm:flex sm:flex-none">
-              <label className="grid min-w-0 gap-1 text-[11px] text-gray-400">Variety
+            <p className="text-sm font-semibold text-white"><span className="lg:hidden">Grapes · {displayedOffers.length} offers</span><span className="hidden lg:inline">Waregroup: Grapes</span></p>
+            <div className="grid w-full min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] gap-2 sm:flex sm:w-auto">
+              <label className="grid min-w-0 gap-1 text-[11px] text-gray-400"><span className="lg:sr-only">Variety</span>
               <select
-                className="min-h-10 w-full min-w-0 rounded border border-gray-600 bg-gray-800 px-2 py-1 text-sm text-white"
+                className="max-lg:min-h-10 w-full min-w-0 rounded border border-gray-600 bg-gray-800 px-2 py-1 text-sm text-white lg:text-xs"
                 value={grapeFilter}
                 onChange={(event) => setGrapeFilter(event.target.value)}
               >
@@ -577,9 +561,9 @@ export const GrapeMarketPanel: React.FC<GrapeMarketPanelProps> = ({ onClose, sou
                 ))}
               </select>
               </label>
-              <label className="grid min-w-0 gap-1 text-[11px] text-gray-400">Stage
+              <label className="grid min-w-0 gap-1 text-[11px] text-gray-400"><span className="lg:sr-only">Stage</span>
               <select
-                className="min-h-10 w-full min-w-0 rounded border border-gray-600 bg-gray-800 px-2 py-1 text-sm text-white"
+                className="max-lg:min-h-10 w-full min-w-0 rounded border border-gray-600 bg-gray-800 px-2 py-1 text-sm text-white lg:text-xs"
                 value={stateFilter}
                 onChange={(event) => setStateFilter(event.target.value as 'all' | BuyGrapeMarketOffer['batchState'])}
               >
@@ -593,7 +577,7 @@ export const GrapeMarketPanel: React.FC<GrapeMarketPanelProps> = ({ onClose, sou
           </div>
 
           <div className="rounded border border-gray-700 bg-gray-800/60 overflow-hidden">
-            <div className="lg:overflow-x-auto lg:max-h-[56vh]">
+            <div className="scrollbar-styled lg:max-h-[56vh] lg:overflow-auto">
               <MarketOfferTable
                 rows={displayedOffers}
                 columns={columns}
@@ -627,7 +611,7 @@ export const GrapeMarketPanel: React.FC<GrapeMarketPanelProps> = ({ onClose, sou
           )}
         </div>
 
-        <DialogFooter className="sticky bottom-0 z-10 shrink-0 gap-2 border-t border-gray-700 bg-gray-900/95 p-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] backdrop-blur sm:static sm:border-0 sm:bg-transparent sm:p-0 sm:pb-0">
+        <DialogFooter className="sticky bottom-0 z-10 shrink-0 gap-2 border-t border-gray-700 bg-gray-900/95 p-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] backdrop-blur max-lg:[&_button]:min-h-11 sm:static sm:border-0 sm:bg-transparent sm:p-0 sm:pb-0">
           <Button
             variant="outline"
             onClick={onClose}

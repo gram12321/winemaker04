@@ -142,7 +142,7 @@ export function Settings({ currentCompany, notificationFilters: notificationFilt
   return (
     <div className="min-w-0 space-y-6 break-words">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 lg:flex-nowrap lg:gap-0">
         <div>
           <h2 className="text-2xl sm:text-3xl font-bold text-gray-800 flex items-center gap-3">
             <SettingsIcon className="h-8 w-8" />
@@ -179,7 +179,7 @@ export function Settings({ currentCompany, notificationFilters: notificationFilt
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-3 lg:flex-nowrap lg:gap-0">
                 <div className="space-y-0.5">
                   <Label htmlFor="show-notifications">Show Notifications</Label>
                   <p className="text-sm text-muted-foreground">
@@ -200,7 +200,7 @@ export function Settings({ currentCompany, notificationFilters: notificationFilt
           {/* Notification Filters */}
           <Card>
             <CardHeader>
-              <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-3 lg:flex-nowrap lg:gap-0">
                 <div>
                   <CardTitle className="flex items-center gap-2">
                     <Filter className="h-5 w-5" />
@@ -215,7 +215,7 @@ export function Settings({ currentCompany, notificationFilters: notificationFilt
                     variant="outline"
                     size="sm"
                     onClick={handleClearAllFilters}
-                    className="min-h-11 gap-2"
+                    className="max-lg:min-h-11 gap-2"
                   >
                     <RotateCcw className="h-4 w-4" />
                     Reset to Default
@@ -265,7 +265,7 @@ export function Settings({ currentCompany, notificationFilters: notificationFilt
                           size="sm"
                           aria-label={`Remove ${filter.value} notification filter`}
                           onClick={() => handleRemoveFilter(filter.id)}
-                          className="min-h-11 min-w-11 shrink-0 text-red-600 hover:text-red-800 hover:bg-red-50"
+                          className="max-lg:min-h-11 max-lg:min-w-11 shrink-0 text-red-600 hover:text-red-800 hover:bg-red-50"
                         >
                           <Trash2 className="h-4 w-4" />
                         </Button>

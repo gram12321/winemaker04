@@ -98,15 +98,16 @@ export const ActivityOptionsModal: React.FC<ActivityOptionsModalProps> = ({
     <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
       <DialogContent
         onPointerDownOutside={(event) => event.preventDefault()}
-        className={`flex w-[calc(100%-1rem)] min-w-0 flex-col gap-0 overflow-hidden p-0 ${maxWidthClasses[maxWidth]}`}
-        style={{ maxHeight: `min(${maxHeight}, calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 1rem))` }}
+        overlayClassName="lg:bg-black/50"
+        className={`flex w-[calc(100%-1rem)] min-w-0 flex-col gap-0 short-screen-form overflow-hidden bg-white p-0 lg:block lg:overflow-y-auto max-h-[min(var(--activity-max-height),calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-1rem))] lg:max-h-[var(--activity-max-height)] ${maxWidthClasses[maxWidth]}`}
+        style={{ '--activity-max-height': maxHeight } as React.CSSProperties}
       >
-        <div className="shrink-0 border-b p-4 pr-16 md:p-6 md:pr-16">
-          <DialogTitle className="text-lg md:text-xl font-bold break-words">{title}</DialogTitle>
-          {subtitle && <DialogDescription className="text-sm text-gray-600 mt-2">{subtitle}</DialogDescription>}
+        <div className="shrink-0 border-b p-4 pr-16 md:p-6 md:pr-16 lg:border-b-0 lg:pb-0">
+          <DialogTitle className="text-lg md:text-xl font-bold break-words lg:mb-6 lg:leading-normal lg:tracking-normal">{title}</DialogTitle>
+          {subtitle && <DialogDescription className="text-sm text-gray-600 mt-2 lg:mt-0 lg:text-base">{subtitle}</DialogDescription>}
         </div>
-        <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
-          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 md:p-6 scrollbar-styled">
+        <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col lg:block">
+          <div className={`min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 md:p-6 lg:overflow-visible lg:pb-0 scrollbar-styled ${subtitle ? 'lg:pt-6' : 'lg:pt-0'}`}>
           {/* Form Fields */}
           <div className="space-y-4 mb-6">
             {fields.map(field => (
@@ -118,6 +119,7 @@ export const ActivityOptionsModal: React.FC<ActivityOptionsModalProps> = ({
                   
                   {field.tooltip && (
                     <UnifiedTooltip
+                      triggerAsChild
                       content={
                         <div className="whitespace-pre-line text-xs">
                           {field.tooltip}
@@ -133,7 +135,7 @@ export const ActivityOptionsModal: React.FC<ActivityOptionsModalProps> = ({
                       <button
                         type="button"
                         aria-label={`${field.label} information`}
-                        className="inline-flex min-h-11 min-w-11 items-center justify-center text-gray-500 hover:text-gray-700 text-sm ml-1"
+                        className="inline-flex max-lg:min-h-11 max-lg:min-w-11 items-center justify-center text-gray-500 hover:text-gray-700 text-sm ml-1"
                       >
                         ⓘ
                       </button>
@@ -145,7 +147,7 @@ export const ActivityOptionsModal: React.FC<ActivityOptionsModalProps> = ({
                   <input
                     type="text"
                     id={field.id}
-                    className="min-h-11 w-full min-w-0 p-2 text-base border rounded"
+                    className="max-lg:min-h-11 w-full min-w-0 p-2 text-base border rounded"
                     value={options[field.id] as string || ''}
                     onChange={e => handleChange(field.id, e.target.value)}
                     required={field.required}
@@ -156,7 +158,7 @@ export const ActivityOptionsModal: React.FC<ActivityOptionsModalProps> = ({
                   <input
                     type="number"
                     id={field.id}
-                    className="min-h-11 w-full min-w-0 p-2 text-base border rounded"
+                    className="max-lg:min-h-11 w-full min-w-0 p-2 text-base border rounded"
                     value={options[field.id] as number || ''}
                     onChange={e => handleChange(field.id, parseFloat(e.target.value))}
                     min={field.min}
@@ -169,7 +171,7 @@ export const ActivityOptionsModal: React.FC<ActivityOptionsModalProps> = ({
                 {field.type === 'select' && field.options && (
                   <select
                     id={field.id}
-                    className="min-h-11 w-full min-w-0 p-2 text-base border rounded"
+                    className="max-lg:min-h-11 w-full min-w-0 p-2 text-base border rounded"
                     value={options[field.id] as string | number || ''}
                     onChange={e => handleChange(field.id, e.target.value)}
                     required={field.required}
@@ -187,7 +189,7 @@ export const ActivityOptionsModal: React.FC<ActivityOptionsModalProps> = ({
                     <input
                       type="range"
                       id={field.id}
-                      className="min-h-11 w-full"
+                      className="max-lg:min-h-11 w-full"
                       value={options[field.id] as number || field.min || 0}
                       onChange={e => handleChange(field.id, parseFloat(e.target.value))}
                       min={field.min}
@@ -197,7 +199,7 @@ export const ActivityOptionsModal: React.FC<ActivityOptionsModalProps> = ({
                     <input
                       type="number"
                       aria-label={`${field.label} precise value`}
-                      className="mt-1 min-h-11 w-full rounded border p-2 text-base"
+                      className="mt-1 max-lg:min-h-11 w-full rounded border p-2 text-base lg:sr-only lg:focus:not-sr-only"
                       value={options[field.id] ?? field.min ?? 0}
                       min={field.min}
                       max={field.max}
@@ -218,7 +220,7 @@ export const ActivityOptionsModal: React.FC<ActivityOptionsModalProps> = ({
                 {field.type === 'radio-group' && field.options && (
                   <div className="space-y-2 mt-1">
                     {field.options.map(option => (
-                      <div key={option.value} className="flex min-h-11 items-center">
+                      <div key={option.value} className="flex max-lg:min-h-11 items-center">
                         <input
                           type="radio"
                           id={`${field.id}-${option.value}`}
@@ -240,7 +242,7 @@ export const ActivityOptionsModal: React.FC<ActivityOptionsModalProps> = ({
                 {field.type === 'checkbox-group' && field.checkboxOptions && (
                   <div className="space-y-2 mt-1">
                     {field.checkboxOptions.map(option => (
-                      <label key={option.value} className="flex min-h-11 items-start cursor-pointer gap-1">
+                      <label key={option.value} className="flex max-lg:min-h-11 items-start cursor-pointer gap-1">
                         <input
                           type="checkbox"
                           id={`${field.id}-${option.value}`}
@@ -289,9 +291,9 @@ export const ActivityOptionsModal: React.FC<ActivityOptionsModalProps> = ({
           )}
           
           </div>
-          <div className="shrink-0 border-t bg-white p-4 md:px-6">
-            {isSubmitDisabled && <p className="mb-3 text-sm text-amber-800" role="status">{disabledMessage}</p>}
-            <div className="flex flex-col gap-2 sm:flex-row sm:justify-end [&_button]:min-h-11 [&_button]:whitespace-normal">
+          <div className="shrink-0 border-t bg-white p-4 md:px-6 lg:border-t-0 lg:pt-6 lg:pb-6">
+            {isSubmitDisabled && <p className="mb-3 text-sm text-amber-800 lg:sr-only" role="status">{disabledMessage}</p>}
+            <div className="flex flex-col gap-2 sm:flex-row sm:justify-end max-lg:[&_button]:min-h-11 [&_button]:whitespace-normal">
             <button
               type="button"
               className="px-4 py-2 border border-gray-300 rounded shadow-sm text-gray-700 bg-white hover:bg-gray-50"

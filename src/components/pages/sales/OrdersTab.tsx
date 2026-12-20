@@ -477,14 +477,14 @@ const OrdersTab: React.FC<OrdersTabProps> = ({
               <button
                 onClick={handleAcceptAll}
                 disabled={isLoading}
-                className="min-h-11 bg-green-600 text-white px-2.5 py-1.5 rounded hover:bg-green-700 disabled:bg-gray-400 text-xs"
+                className="max-lg:min-h-11 bg-green-600 text-white px-2.5 py-1.5 rounded hover:bg-green-700 disabled:bg-gray-400 text-xs"
               >
                 Accept All ({pendingOrders.length})
               </button>
               <button
                 onClick={handleRejectAll}
                 disabled={isLoading}
-                className="min-h-11 bg-red-600 text-white px-2.5 py-1.5 rounded hover:bg-red-700 disabled:bg-gray-400 text-xs"
+                className="max-lg:min-h-11 bg-red-600 text-white px-2.5 py-1.5 rounded hover:bg-red-700 disabled:bg-gray-400 text-xs"
               >
                 Reject All
               </button>
@@ -496,7 +496,7 @@ const OrdersTab: React.FC<OrdersTabProps> = ({
       {/* Full comparison table is reserved for wide layouts; phones use order cards below. */}
       <div className="hidden bg-white rounded-lg shadow overflow-hidden lg:block">
         <div className="overflow-x-auto">
-          <Table className="min-w-[1100px] text-xs">
+          <Table className="text-xs">
             <TableHeader>
               <TableRow>
                 <TableHead 
@@ -1014,7 +1014,7 @@ const OrdersTab: React.FC<OrdersTabProps> = ({
         <label className="grid min-w-0 gap-1 text-xs text-gray-600">
           Sort orders by
           <Select value={orderSortConfig ? String(orderSortConfig.key) : ''} onValueChange={(key) => handleOrderSort(key as keyof WineOrder)}>
-            <SelectTrigger className="min-h-11 min-w-0 bg-white" aria-label="Sort orders by">
+            <SelectTrigger className="max-lg:min-h-11 min-w-0 bg-white" aria-label="Sort orders by">
               <SelectValue placeholder="Choose a field" />
             </SelectTrigger>
             <SelectContent>
@@ -1073,7 +1073,7 @@ const OrdersTab: React.FC<OrdersTabProps> = ({
                         <span className="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800">
                           {order.customerType}
                         </span>
-                        <button type="button" onClick={() => onNavigateToWinepedia?.()} className="min-h-10 text-xs font-medium text-blue-700 underline underline-offset-2">
+                        <button type="button" onClick={() => onNavigateToWinepedia?.()} className="max-lg:min-h-10 text-xs font-medium text-blue-700 underline underline-offset-2">
                           Customer details
                         </button>
                       </div>
@@ -1216,7 +1216,7 @@ const OrdersTab: React.FC<OrdersTabProps> = ({
                   </div>
 
                   <details className="border-t px-4 py-2">
-                    <summary className="min-h-10 cursor-pointer py-2 text-sm font-medium text-gray-700">Customer, quantity, and bid details</summary>
+                    <summary className="max-lg:min-h-10 cursor-pointer py-2 text-sm font-medium text-gray-700">Customer, quantity, and bid details</summary>
                     <div className="space-y-4 pb-2 text-sm">
                       <section className="space-y-1">
                         <h4 className="font-semibold text-gray-800">Customer relationship</h4>
@@ -1283,14 +1283,14 @@ const OrdersTab: React.FC<OrdersTabProps> = ({
                       <button
                         onClick={() => handleFulfillOrder(order.id)}
                         disabled={isLoading}
-                        className="min-h-11 flex-1 bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 disabled:bg-gray-400 text-sm font-medium"
+                        className="max-lg:min-h-11 flex-1 bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 disabled:bg-gray-400 text-sm font-medium"
                       >
                         Accept
                       </button>
                       <button
                         onClick={() => handleRejectOrder(order.id)}
                         disabled={isLoading}
-                        className="min-h-11 flex-1 bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700 disabled:bg-gray-400 text-sm font-medium"
+                        className="max-lg:min-h-11 flex-1 bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700 disabled:bg-gray-400 text-sm font-medium"
                       >
                         Reject
                       </button>
@@ -1308,7 +1308,7 @@ const OrdersTab: React.FC<OrdersTabProps> = ({
                 </div>
                 <div className="flex gap-2">
                   <button
-                    className="min-h-11 flex-1 px-3 py-2 border rounded disabled:opacity-50 disabled:cursor-not-allowed text-sm"
+                    className="max-lg:min-h-11 flex-1 px-3 py-2 border rounded disabled:opacity-50 disabled:cursor-not-allowed text-sm"
                     disabled={ordersPage <= 1}
                     onClick={() => setOrdersPage(p => Math.max(1, p - 1))}
                   >
@@ -1318,7 +1318,7 @@ const OrdersTab: React.FC<OrdersTabProps> = ({
                     {ordersPage} / {totalOrdersPages}
                   </div>
                   <button
-                    className="min-h-11 flex-1 px-3 py-2 border rounded disabled:opacity-50 disabled:cursor-not-allowed text-sm"
+                    className="max-lg:min-h-11 flex-1 px-3 py-2 border rounded disabled:opacity-50 disabled:cursor-not-allowed text-sm"
                     disabled={ordersPage >= totalOrdersPages}
                     onClick={() => setOrdersPage(p => Math.min(totalOrdersPages, p + 1))}
                   >

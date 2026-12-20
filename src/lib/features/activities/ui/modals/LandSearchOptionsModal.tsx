@@ -5,8 +5,7 @@ import { calculateLandSearchWork } from '../../services/workcalculators/landSear
 import { startLandSearch } from '../../services/activitymanagers/landSearchManager';
 import { ASPECTS, GRAPE_VARIETIES } from '@/lib/types/types';
 import { formatNumber } from '@/lib/utils/utils';
-import { Button, UnifiedTooltip } from '@/components/ui';
-import * as SliderPrimitive from '@radix-ui/react-slider';
+import { Button, PreciseNumberInput, SearchRange, UnifiedTooltip } from '@/components/ui';
 import { getGameState } from '@/lib/services';
 import { COUNTRY_REGION_MAP, ALL_SOIL_TYPES } from '@/lib/constants/vineyardConstants';
 import {
@@ -27,79 +26,6 @@ import {
   type VineyardCapacityState
 } from '@/lib/services/vineyard/vineyardCapacityService';
 const CAPACITY_EPSILON = 0.0001;
-
-// Two-thumb slider built on Radix Slider primitives
-const DualSlider: React.FC<{
-  value: [number, number];
-  min: number;
-  max: number;
-  step?: number;
-  minimumLabel: string;
-  maximumLabel: string;
-  valueText: [string, string];
-  onChange: (value: [number, number]) => void;
-}> = ({ value, min, max, step = 1, minimumLabel, maximumLabel, valueText, onChange }) => {
-  return (
-    <SliderPrimitive.Root
-      min={min}
-      max={max}
-      step={step}
-      value={value}
-      onValueChange={(v) => onChange([v[0] as number, v[1] as number])}
-      className="relative flex items-center select-none touch-none w-full h-11"
-    >
-      <SliderPrimitive.Track className="bg-gray-700 relative grow rounded-full h-2">
-        <SliderPrimitive.Range className="absolute bg-green-500 rounded-full h-full" />
-      </SliderPrimitive.Track>
-      <SliderPrimitive.Thumb aria-label={minimumLabel} aria-valuetext={valueText[0]} className="block w-6 h-6 bg-white rounded-full border border-gray-300 focus:outline-none focus:ring-2 focus:ring-green-400" />
-      <SliderPrimitive.Thumb aria-label={maximumLabel} aria-valuetext={valueText[1]} className="block w-6 h-6 bg-white rounded-full border border-gray-300 focus:outline-none focus:ring-2 focus:ring-green-400" />
-    </SliderPrimitive.Root>
-  );
-};
-
-
-// Keep a local editing draft so values can be typed without fighting clamping while editing.
-const PreciseRangeInput: React.FC<{
-  label: string;
-  value: number;
-  min: number;
-  max: number;
-  step: number | 'any';
-  onCommit: (value: number) => void;
-  rangeKey: string;
-}> = ({ label, value, min, max, step, onCommit, rangeKey }) => {
-  const [draft, setDraft] = useState(String(value));
-  useEffect(() => setDraft(String(value)), [value, rangeKey]);
-  const commit = () => {
-    const parsed = draft.trim() === '' ? Number.NaN : Number(draft);
-    if (!Number.isFinite(parsed)) {
-      setDraft(String(value));
-      return;
-    }
-    const bounded = Math.max(min, Math.min(max, parsed));
-    const stepped = step === 'any' ? bounded : min + Math.round((bounded - min) / step) * step;
-    const next = Math.max(min, Math.min(max, step === 'any' ? stepped : Number(stepped.toPrecision(12))));
-    setDraft(String(next));
-    onCommit(next);
-  };
-  return (
-    <label className="block min-w-0 text-xs text-gray-300">
-      {label}
-      <input
-        type="number"
-        inputMode="decimal"
-        value={draft}
-        min={min}
-        max={max}
-        step={step}
-        onChange={event => setDraft(event.target.value)}
-        onBlur={commit}
-        onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); commit(); } }}
-        className="mt-1 min-h-11 w-full rounded border border-gray-600 bg-gray-800 px-2 text-base text-white"
-      />
-    </label>
-  );
-};
 
 interface LandSearchOptionsModalProps {
   isOpen: boolean;
@@ -314,7 +240,7 @@ export const LandSearchOptionsModal: React.FC<LandSearchOptionsModalProps> = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => { if (!open) onClose(); }}>
-      <DialogContent onPointerDownOutside={(event) => event.preventDefault()} aria-describedby={undefined} className="bg-gray-900 rounded-lg shadow-lg w-full max-w-6xl overflow-hidden flex flex-col scrollbar-styled w-[calc(100%-1rem)] max-h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-1rem)] min-w-0 gap-0 p-0 [&>button]:text-gray-200">
+      <DialogContent onPointerDownOutside={(event) => event.preventDefault()} aria-describedby={undefined} overlayClassName="lg:bg-black/50" className="bg-gray-900 rounded-lg shadow-lg w-full max-w-6xl short-screen-form overflow-hidden flex flex-col scrollbar-styled w-[calc(100%-1rem)] max-h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-1rem)] lg:max-h-[90vh] min-w-0 gap-0 p-0 [&>button]:text-gray-200">
         {/* Header */}
         <div className="flex justify-between items-start shrink-0 gap-3 p-4 pr-16 sm:p-6 sm:pr-16 border-b border-gray-700">
           <div>
@@ -341,12 +267,12 @@ export const LandSearchOptionsModal: React.FC<LandSearchOptionsModalProps> = ({
                     </div>
                     <button
                       onClick={() => setOptions(prev => ({ ...prev, regions: [] }))}
-                      className="min-h-11 px-2 text-xs text-blue-400 hover:text-blue-300 underline"
+                      className="max-lg:min-h-11 px-2 text-xs text-blue-400 hover:text-blue-300 underline"
                     >
                       Reset Selection
                     </button>
                   </div>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 gap-2">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 lg:gap-1">
                     {Object.keys(COUNTRY_REGION_MAP).map((country) => {
                       // Check if all regions in this country are excluded
                       const countryRegions = [...(COUNTRY_REGION_MAP[country as keyof typeof COUNTRY_REGION_MAP] as readonly string[])];
@@ -358,7 +284,7 @@ export const LandSearchOptionsModal: React.FC<LandSearchOptionsModalProps> = ({
                           type="button"
                           aria-pressed={!allRegionsExcluded}
                           key={country} 
-                          className={`min-h-11 min-w-0 break-words p-2 rounded border-dashed cursor-pointer transition-all duration-200 ${
+                          className={`max-lg:min-h-11 min-w-0 break-words p-2 rounded border-dashed cursor-pointer transition-all duration-200 ${
                             allRegionsExcluded 
                               ? 'bg-gray-600 border-gray-500 text-gray-400 opacity-60' 
                               : 'bg-gray-800/50 border-gray-600 hover:bg-gray-700/50 text-gray-300 hover:text-white'
@@ -436,7 +362,7 @@ export const LandSearchOptionsModal: React.FC<LandSearchOptionsModalProps> = ({
                         <div className="text-xs font-medium text-gray-300 mb-2 uppercase tracking-wide">
                           {country}
                         </div>
-                        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 gap-2">
+                        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 lg:gap-1">
                           {regions.map((region) => {
                             // Check if region is manually excluded
                             const isManuallyExcluded = options.regions.includes(region);
@@ -464,7 +390,7 @@ export const LandSearchOptionsModal: React.FC<LandSearchOptionsModalProps> = ({
                           aria-pressed={!isExcluded}
                           disabled={isGrapeOrSoilFiltered}
                           key={region}
-                                className={`min-h-11 min-w-0 break-words p-2 rounded border-dashed cursor-pointer transition-all duration-200 ${
+                                className={`max-lg:min-h-11 min-w-0 break-words p-2 rounded border-dashed cursor-pointer transition-all duration-200 ${
                                   isExcluded 
                                     ? 'bg-gray-600 border-gray-500 text-gray-400 opacity-60' 
                                     : 'bg-gray-800/50 border-gray-600 hover:bg-gray-700/50 text-gray-300 hover:text-white'
@@ -513,38 +439,23 @@ export const LandSearchOptionsModal: React.FC<LandSearchOptionsModalProps> = ({
                   Hectare Range ({formatNumber(options.hectareRange[0], { smartDecimals: true, smartMaxDecimals: true })} - {formatNumber(options.hectareRange[1], { smartDecimals: true, smartMaxDecimals: true })} hectares)
                 </label>
                 {(() => {
-                  // Log slider helpers: map slider [0,1000] to hectares [0.05,2000]
-                  const MIN_HA = 0.05;
+                  const MIN_HA = MIN_SEARCHABLE_HECTARES;
                   const MAX_HA = maxSearchableHectares;
                   const SLIDER_MAX = 1000;
-                  const toHa = (s: number) => MIN_HA * Math.pow(MAX_HA / MIN_HA, s / SLIDER_MAX);
-                  const toSlider = (ha: number) => {
-                    if (MAX_HA <= MIN_HA) return 0;
-                    const clamped = Math.max(MIN_HA, Math.min(MAX_HA, ha));
-                    return Math.round(Math.log(clamped / MIN_HA) / Math.log(MAX_HA / MIN_HA) * SLIDER_MAX);
-                  };
-                  const minSlider = toSlider(options.hectareRange[0]);
-                  const maxSlider = toSlider(options.hectareRange[1]);
                   return (
                     <div className="space-y-2">
-                    <DualSlider
-                      value={[minSlider, maxSlider]}
-                      minimumLabel="Minimum hectares"
-                      maximumLabel="Maximum hectares"
-                      valueText={options.hectareRange.map(value => `${formatNumber(value, { smartDecimals: true, smartMaxDecimals: true })} hectares`) as [string, string]}
-                      min={0}
-                      max={SLIDER_MAX}
-                      step={1}
-                      onChange={([sMin, sMax]) => {
-                        const newMin = toHa(Math.min(sMin, sMax));
-                        const newMax = toHa(Math.max(sMin, sMax));
-                        setOptions(prev => ({ ...prev, hectareRange: [newMin, newMax] }));
-                      }}
-                    />
-                      <div className="grid grid-cols-2 gap-3">
-                        <PreciseRangeInput rangeKey={options.hectareRange.join(':')} label="Minimum hectares" value={options.hectareRange[0]} min={MIN_HA} max={MAX_HA} step="any" onCommit={value => setOptions(previous => ({ ...previous, hectareRange: [Math.min(value, previous.hectareRange[1]), Math.max(value, previous.hectareRange[1])] }))} />
-                        <PreciseRangeInput rangeKey={options.hectareRange.join(':')} label="Maximum hectares" value={options.hectareRange[1]} min={MIN_HA} max={MAX_HA} step="any" onCommit={value => setOptions(previous => ({ ...previous, hectareRange: [Math.min(previous.hectareRange[0], value), Math.max(previous.hectareRange[0], value)] }))} />
-                      </div>
+                      <SearchRange
+                        label="hectares" color="green"
+                        min={MIN_HA} max={MAX_HA} value={options.hectareRange}
+                        step={{
+                          count: SLIDER_MAX,
+                          position: ha => MAX_HA <= MIN_HA ? 0
+                            : Math.round(Math.log(Math.min(ha, MAX_HA) / MIN_HA) / Math.log(MAX_HA / MIN_HA) * SLIDER_MAX),
+                          fromPosition: s => MIN_HA * Math.pow(MAX_HA / MIN_HA, s / SLIDER_MAX),
+                        }}
+                        formatValue={v => `${formatNumber(v, { smartDecimals: true, smartMaxDecimals: true })} hectares`}
+                        onChange={hectareRange => setOptions(previous => ({ ...previous, hectareRange }))}
+                      />
                       <div className="flex justify-between text-xs text-gray-400 mt-1">
                         <span>{formatNumber(MIN_HA, { smartMaxDecimals: true })} ha</span>
                         <span>{formatNumber(MAX_HA, { smartDecimals: true, smartMaxDecimals: true })} ha</span>
@@ -567,24 +478,12 @@ export const LandSearchOptionsModal: React.FC<LandSearchOptionsModalProps> = ({
                   const currentMax = options.altitudeRange?.[1] ?? MAX_N;
                   return (
                     <div className="space-y-2">
-                    <DualSlider
-                      value={[currentMin, currentMax]}
-                      minimumLabel="Minimum normalized altitude"
-                      maximumLabel="Maximum normalized altitude"
-                      valueText={[`${formatNumber(currentMin * 100, { smartDecimals: true })}% of regional altitude range`, `${formatNumber(currentMax * 100, { smartDecimals: true })}% of regional altitude range`]}
-                      min={MIN_N}
-                      max={MAX_N}
-                      step={STEP}
-                      onChange={([minVal, maxVal]) => {
-                        const newMin = Math.min(minVal, maxVal);
-                        const newMax = Math.max(minVal, maxVal);
-                        setOptions(prev => ({ ...prev, altitudeRange: [newMin, newMax] }));
-                      }}
-                    />
-                      <div className="grid grid-cols-2 gap-3">
-                        <PreciseRangeInput rangeKey={`${currentMin}:${currentMax}`} label="Minimum altitude (0 to 1)" value={currentMin} min={MIN_N} max={MAX_N} step={STEP} onCommit={value => setOptions(previous => ({ ...previous, altitudeRange: [Math.min(value, previous.altitudeRange?.[1] ?? MAX_N), Math.max(value, previous.altitudeRange?.[1] ?? MAX_N)] }))} />
-                        <PreciseRangeInput rangeKey={`${currentMin}:${currentMax}`} label="Maximum altitude (0 to 1)" value={currentMax} min={MIN_N} max={MAX_N} step={STEP} onCommit={value => setOptions(previous => ({ ...previous, altitudeRange: [Math.min(previous.altitudeRange?.[0] ?? MIN_N, value), Math.max(previous.altitudeRange?.[0] ?? MIN_N, value)] }))} />
-                      </div>
+                      <SearchRange
+                        label="normalized altitude" color="green"
+                        min={MIN_N} max={MAX_N} step={STEP} value={[currentMin, currentMax]}
+                        formatValue={v => `${formatNumber(v * 100, { smartDecimals: true })}% of regional altitude range`}
+                        onChange={altitudeRange => setOptions(previous => ({ ...previous, altitudeRange }))}
+                      />
                       <div className="flex justify-between text-xs text-gray-400 mt-1">
                         <span>{formatNumber(currentMin * 100, { smartDecimals: true })}%</span>
                         <span>{formatNumber(currentMax * 100, { smartDecimals: true })}%</span>
@@ -600,9 +499,9 @@ export const LandSearchOptionsModal: React.FC<LandSearchOptionsModalProps> = ({
                 <label className="block text-sm font-medium text-white mb-3">
                   Grape Variety Preferences (optional)
                 </label>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] gap-2 sm:grid-cols-2">
                   {GRAPE_VARIETIES.map((grape) => (
-                    <label key={grape} className="flex min-h-11 items-center cursor-pointer">
+                    <label key={grape} className="flex max-lg:min-h-11 items-center cursor-pointer">
                       <input
                         type="checkbox"
                         checked={options.grapeVarieties?.includes(grape) || false}
@@ -637,22 +536,16 @@ export const LandSearchOptionsModal: React.FC<LandSearchOptionsModalProps> = ({
                   step="0.1"
                   value={options.minGrapeSuitability || 0}
                   onChange={(e) => setOptions(prev => ({ ...prev, minGrapeSuitability: Number(e.target.value) }))}
-                  className="min-h-11 w-full cursor-pointer accent-green-500"
+                  className="max-lg:min-h-11 w-full cursor-pointer accent-green-500 lg:h-2 lg:appearance-none lg:rounded-lg lg:bg-gray-700 slider"
                 />
-                <input
-                  type="number"
-                  aria-label="Minimum grape suitability precise value"
-                  className="mt-2 min-h-11 w-full rounded border border-gray-600 bg-gray-800 p-2 text-base text-white"
+                <PreciseNumberInput
+                  label="Minimum grape suitability precise value"
+                  className="mt-2 max-lg:min-h-11 w-full rounded border border-gray-600 bg-gray-800 p-2 text-base text-white lg:sr-only lg:focus:not-sr-only"
                   min={0}
                   max={1}
                   step={0.1}
                   value={options.minGrapeSuitability ?? 0}
-                  onChange={event => {
-                    if (event.target.validity.valid && Number.isFinite(event.target.valueAsNumber)) {
-                      const value = event.target.valueAsNumber;
-                      setOptions(previous => ({ ...previous, minGrapeSuitability: value }));
-                    }
-                  }}
+                  onCommit={value => setOptions(previous => ({ ...previous, minGrapeSuitability: value }))}
                 />
                 <div className="flex justify-between text-xs text-gray-400 mt-1">
                   <span>Any Suitability</span>
@@ -668,9 +561,9 @@ export const LandSearchOptionsModal: React.FC<LandSearchOptionsModalProps> = ({
                 <label className="block text-sm font-medium text-white mb-3">
                   Aspect Preferences (optional)
                 </label>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] gap-2 sm:grid-cols-2">
                   {ASPECTS.map((aspect) => (
-                    <label key={aspect} className="flex min-h-11 items-center cursor-pointer">
+                    <label key={aspect} className="flex max-lg:min-h-11 items-center cursor-pointer">
                       <input
                         type="checkbox"
                         checked={options.aspectPreferences?.includes(aspect) || false}
@@ -694,9 +587,9 @@ export const LandSearchOptionsModal: React.FC<LandSearchOptionsModalProps> = ({
                 <label className="block text-sm font-medium text-white mb-3">
                   Soil Type Preferences (optional)
                 </label>
-                <div className="grid grid-cols-2 gap-2 max-h-60 overflow-y-auto">
+                <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] gap-2 sm:grid-cols-2 max-h-60 overflow-y-auto">
                   {[...ALL_SOIL_TYPES].sort().map((soil) => (
-                    <label key={soil} className="flex min-h-11 items-center cursor-pointer">
+                    <label key={soil} className="flex max-lg:min-h-11 items-center cursor-pointer">
                       <input
                         type="checkbox"
                         checked={options.soilTypes?.includes(soil) || false}
@@ -731,22 +624,16 @@ export const LandSearchOptionsModal: React.FC<LandSearchOptionsModalProps> = ({
                   step="1"
                   value={options.numberOfOptions}
                   onChange={(e) => setOptions(prev => ({ ...prev, numberOfOptions: Number(e.target.value) }))}
-                  className="min-h-11 w-full cursor-pointer accent-green-500"
+                  className="max-lg:min-h-11 w-full cursor-pointer accent-green-500 lg:h-2 lg:appearance-none lg:rounded-lg lg:bg-gray-700 slider"
                 />
-                <input
-                  type="number"
-                  aria-label="Number of properties precise value"
-                  className="mt-2 min-h-11 w-full rounded border border-gray-600 bg-gray-800 p-2 text-base text-white"
+                <PreciseNumberInput
+                  label="Number of properties precise value"
+                  className="mt-2 max-lg:min-h-11 w-full rounded border border-gray-600 bg-gray-800 p-2 text-base text-white lg:sr-only lg:focus:not-sr-only"
                   min={1}
                   max={10}
                   step={1}
                   value={options.numberOfOptions ?? 1}
-                  onChange={event => {
-                    if (event.target.validity.valid && Number.isFinite(event.target.valueAsNumber)) {
-                      const value = event.target.valueAsNumber;
-                      setOptions(previous => ({ ...previous, numberOfOptions: value }));
-                    }
-                  }}
+                  onCommit={value => setOptions(previous => ({ ...previous, numberOfOptions: value }))}
                 />
                 <div className="flex justify-between text-xs text-gray-400 mt-1">
                   <span>{formatNumber(1, { smartDecimals: true })}</span>
@@ -827,9 +714,10 @@ export const LandSearchOptionsModal: React.FC<LandSearchOptionsModalProps> = ({
                 <div className="bg-gray-800 rounded-lg p-4 space-y-3">
                   <UnifiedTooltip
                     title="Per-Vineyard Cap"
+                    triggerClassName="w-full"
                     content={<div className="text-xs">{perVineyardHint || 'This cap controls the maximum size of a single vineyard property.'}</div>}
                   >
-                    <div className="flex justify-between text-sm cursor-help">
+                    <div className="flex min-w-0 flex-1 flex-wrap justify-between gap-x-1 text-sm cursor-help [overflow-wrap:anywhere]">
                       <span className="text-gray-300">Max Size Per Vineyard:</span>
                       <span className="text-white font-medium">
                         {isLoadingVineyardLimit ? 'Loading...' : `${formatNumber(vineyardCapacity.maxHectaresPerVineyard, { smartMaxDecimals: true })} ha`}
@@ -838,9 +726,10 @@ export const LandSearchOptionsModal: React.FC<LandSearchOptionsModalProps> = ({
                   </UnifiedTooltip>
                   <UnifiedTooltip
                     title="Total Area Cap"
+                    triggerClassName="w-full"
                     content={<div className="text-xs">{totalAreaHint || 'This cap controls the sum of all owned vineyard hectares.'}</div>}
                   >
-                    <div className="flex justify-between text-sm cursor-help">
+                    <div className="flex min-w-0 flex-1 flex-wrap justify-between gap-x-1 text-sm cursor-help [overflow-wrap:anywhere]">
                       <span className="text-gray-300">Max Total Vineyard Area:</span>
                       <span className="text-white font-medium">
                         {isLoadingVineyardLimit
@@ -851,9 +740,10 @@ export const LandSearchOptionsModal: React.FC<LandSearchOptionsModalProps> = ({
                   </UnifiedTooltip>
                   <UnifiedTooltip
                     title="Vineyard Count Cap"
+                    triggerClassName="w-full"
                     content={<div className="text-xs">{vineyardCountHint || 'This cap controls how many vineyard properties you can own.'}</div>}
                   >
-                    <div className="flex justify-between text-sm cursor-help">
+                    <div className="flex min-w-0 flex-1 flex-wrap justify-between gap-x-1 text-sm cursor-help [overflow-wrap:anywhere]">
                       <span className="text-gray-300">Max Vineyard Count:</span>
                       <span className="text-white font-medium">
                         {isLoadingVineyardLimit
@@ -898,44 +788,44 @@ export const LandSearchOptionsModal: React.FC<LandSearchOptionsModalProps> = ({
               <div>
                 <h3 className="text-lg font-medium text-white mb-4">Search Criteria</h3>
                 <div className="bg-gray-800 rounded-lg p-4 space-y-2 text-sm">
-                  <div className="flex flex-wrap justify-between gap-x-3 gap-y-1">
+                  <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 lg:flex-nowrap lg:gap-0">
                     <span className="text-gray-400">Properties:</span>
                       <span className="text-white">{formatNumber(options.numberOfOptions, { smartDecimals: true })}</span>
                     </div>
-                    <div className="flex flex-wrap justify-between gap-x-3 gap-y-1">
+                    <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 lg:flex-nowrap lg:gap-0">
                       <span className="text-gray-400">Regions:</span>
                       <span className="text-white">{options.regions.length > 0 ? `${formatNumber(redistributedProbabilities.length, { smartDecimals: true })} accessible` : 'All accessible'}</span>
                     </div>
-                    <div className="flex flex-wrap justify-between gap-x-3 gap-y-1">
+                    <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 lg:flex-nowrap lg:gap-0">
                       <span className="text-gray-400">Hectares:</span>
                       <span className="text-white">{formatNumber(options.hectareRange[0], { smartDecimals: true })}-{formatNumber(options.hectareRange[1], { smartDecimals: true })}</span>
                     </div>
                     {options.altitudeRange && (
-                      <div className="flex flex-wrap justify-between gap-x-3 gap-y-1">
+                      <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 lg:flex-nowrap lg:gap-0">
                         <span className="text-gray-400">Altitude:</span>
                         <span className="text-white">{formatNumber(options.altitudeRange[0], { smartDecimals: true })}-{formatNumber(options.altitudeRange[1], { smartDecimals: true })}m</span>
                     </div>
                   )}
                   {options.aspectPreferences && options.aspectPreferences.length > 0 && (
-                    <div className="flex flex-wrap justify-between gap-x-3 gap-y-1">
+                    <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 lg:flex-nowrap lg:gap-0">
                       <span className="text-gray-400">Aspects:</span>
                       <span className="text-white">{options.aspectPreferences.length}</span>
                     </div>
                   )}
                   {options.soilTypes && options.soilTypes.length > 0 && (
-                    <div className="flex flex-wrap justify-between gap-x-3 gap-y-1">
+                    <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 lg:flex-nowrap lg:gap-0">
                       <span className="text-gray-400">Soil Types:</span>
                       <span className="text-white">{options.soilTypes.length}</span>
                     </div>
                   )}
                   {options.grapeVarieties && options.grapeVarieties.length > 0 && (
-                    <div className="flex flex-wrap justify-between gap-x-3 gap-y-1">
+                    <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 lg:flex-nowrap lg:gap-0">
                       <span className="text-gray-400">Grape Varieties:</span>
                       <span className="text-white">{options.grapeVarieties.join(', ')}</span>
                     </div>
                   )}
                   {options.minGrapeSuitability && options.minGrapeSuitability > 0 && (
-                    <div className="flex flex-wrap justify-between gap-x-3 gap-y-1">
+                    <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 lg:flex-nowrap lg:gap-0">
                       <span className="text-gray-400">Min Suitability:</span>
                       <span className="text-white">{formatNumber(options.minGrapeSuitability * 100, { smartDecimals: true })}%</span>
                     </div>
@@ -949,7 +839,7 @@ export const LandSearchOptionsModal: React.FC<LandSearchOptionsModalProps> = ({
 
         {/* Footer */}
         {actionButtonHint && <p className="shrink-0 border-t border-gray-700 px-4 pt-3 text-sm text-amber-200" role="status">{actionButtonHint}</p>}
-        <div className="shrink-0 flex flex-col sm:flex-row sm:justify-end gap-2 p-4 sm:p-6 border-t [&_button]:min-h-11 [&_button]:whitespace-normal border-gray-700">
+        <div className="shrink-0 flex flex-col sm:flex-row sm:justify-end gap-2 p-4 sm:p-6 border-t max-lg:[&_button]:min-h-11 [&_button]:whitespace-normal border-gray-700">
           <Button
             variant="outline"
             onClick={onClose}
@@ -959,12 +849,12 @@ export const LandSearchOptionsModal: React.FC<LandSearchOptionsModalProps> = ({
           </Button>
           <UnifiedTooltip
             title={actionButtonHint ? 'Search Locked' : undefined}
-            content={actionButtonHint ? <div className="text-xs">{actionButtonHint}</div> : <div className="hidden" />}
+            content={actionButtonHint}
           >
             <div>
               <Button
                 onClick={handleSubmit}
-                className="min-h-11 h-auto w-full sm:w-auto whitespace-normal bg-green-600 hover:bg-green-700 text-white"
+                className="max-lg:min-h-11 max-lg:h-auto w-full sm:w-auto whitespace-normal bg-green-600 hover:bg-green-700 text-white"
                 disabled={isLoadingVineyardLimit || isAtVineyardCountLimit || isAtTotalHectareLimit || !hasSearchableAreaCapacity}
               >
                 {isAtVineyardCountLimit

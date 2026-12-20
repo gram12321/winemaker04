@@ -76,7 +76,7 @@ export function WeatherCenterPage() {
                   <div><dt className="font-medium">Health: current → forecast</dt><dd>{percent(row.health.current)} → {percent(row.health.projected)}<p className={deltaClass(row.health.weatherContribution)}>Weather {signedPercent(row.health.weatherContribution)}</p></dd></div>
                 </dl>
                 <p className="font-medium text-slate-700">{row.siteSummary}</p><p className="text-slate-600">{row.siteNote}</p>
-                <button type="button" aria-expanded={expandedVineyardId === row.id} className="min-h-11 text-left underline decoration-dotted underline-offset-2" onClick={() => setExpandedVineyardId(expandedVineyardId === row.id ? null : row.id)}>{expandedVineyardId === row.id ? 'Hide explanation' : 'Why this forecast?'}</button>
+                <button type="button" aria-expanded={expandedVineyardId === row.id} className="max-lg:min-h-11 text-left underline decoration-dotted underline-offset-2" onClick={() => setExpandedVineyardId(expandedVineyardId === row.id ? null : row.id)}>{expandedVineyardId === row.id ? 'Hide explanation' : 'Why this forecast?'}</button>
                 {expandedVineyardId === row.id && <p className="text-slate-600">{row.explanation}</p>}
               </article>
             ))}

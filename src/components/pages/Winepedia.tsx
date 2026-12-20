@@ -98,7 +98,7 @@ export default function Winepedia({ view }: WinepediaProps) {
           <CardContent className="min-w-0 px-3 pt-0 sm:px-6">
             <div className="lg:hidden">
               <Select value={activeTab} onValueChange={setActiveTab}>
-                <SelectTrigger className="min-h-11 w-full" aria-label="Choose Wine-Pedia section">
+                <SelectTrigger className="max-lg:min-h-11 w-full" aria-label="Choose Wine-Pedia section">
                   <SelectValue placeholder="Choose a section" />
                 </SelectTrigger>
                 <SelectContent className="max-h-[min(60dvh,24rem)]">
@@ -112,7 +112,7 @@ export default function Winepedia({ view }: WinepediaProps) {
                   key={tab.id}
                   variant={activeTab === tab.id ? 'default' : 'outline'}
                   size="sm"
-                  className="min-h-11 h-auto whitespace-normal text-left"
+                  className="max-lg:min-h-11 max-lg:h-auto max-lg:whitespace-normal lg:whitespace-nowrap text-left"
                   aria-pressed={activeTab === tab.id}
                   onClick={() => setActiveTab(tab.id)}
                 >

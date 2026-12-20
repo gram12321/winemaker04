@@ -151,22 +151,22 @@ const AssignWineModal: React.FC<AssignWineModalProps> = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => { if (!open) onClose(); }}>
-      <DialogContent aria-describedby={undefined}
+      <DialogContent overlayClassName="lg:bg-black/50" aria-describedby={undefined}
         onOpenAutoFocus={() => { returnFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null; }}
-        onCloseAutoFocus={(event) => { event.preventDefault(); returnFocusRef.current?.focus(); }} className="bg-white w-[calc(100vw-1rem)] max-w-4xl max-h-[calc(100dvh-1rem)] gap-0 p-0 overflow-hidden flex flex-col [&>button]:hidden">
+        onCloseAutoFocus={(event) => { event.preventDefault(); returnFocusRef.current?.focus(); }} className="bg-white w-[calc(100vw-1rem)] max-w-4xl max-h-[calc(100dvh-1rem)] lg:max-h-[90vh] gap-0 p-0 overflow-hidden flex flex-col [&>button]:hidden">
         {/* Header */}
         <div className="bg-amber-600 text-white px-4 py-3 flex items-center justify-between">
           <DialogTitle className="text-lg font-semibold">Assign Wine to Contract</DialogTitle>
           <button
             onClick={onClose}
-            aria-label="Close wine assignment" className="min-h-11 min-w-11 shrink-0 flex items-center justify-center hover:bg-amber-700 rounded p-1"
+            aria-label="Close wine assignment" className="max-lg:min-h-11 max-lg:min-w-11 shrink-0 flex items-center justify-center hover:bg-amber-700 rounded p-1"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Content */}
-        <div className="min-h-0 overflow-y-auto flex-1 p-3 sm:p-4 space-y-4">
+        <div className="min-h-0 overflow-y-auto scrollbar-styled flex-1 p-3 sm:p-4 space-y-4">
           {/* Contract Details */}
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -299,7 +299,7 @@ const AssignWineModal: React.FC<AssignWineModalProps> = ({
                               const qty = Math.min(wine.quantity, Math.max(0, parseInt(e.target.value) || 0));
                               handleSelectWine(wine.id, qty);
                             }}
-                            aria-label={`Bottles of ${formatCompletedWineName(wine)}`} inputMode="numeric" className="min-h-11 w-24 px-2 py-1 border border-gray-300 rounded text-sm text-right"
+                            aria-label={`Bottles of ${formatCompletedWineName(wine)}`} inputMode="numeric" className="max-lg:min-h-11 w-24 lg:w-20 px-2 py-1 border border-gray-300 rounded text-sm text-right"
                             placeholder="0"
                           />
                           <span className="text-xs text-gray-600">bottles</span>
@@ -317,14 +317,14 @@ const AssignWineModal: React.FC<AssignWineModalProps> = ({
         <div className="border-t border-gray-200 px-4 py-3 bg-gray-50 flex shrink-0 flex-wrap gap-2 items-center justify-between">
           <button
             onClick={onClose}
-            className="min-h-11 px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded text-sm"
+            className="max-lg:min-h-11 px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded text-sm"
           >
             Cancel
           </button>
           <button
             onClick={handleFulfill}
             disabled={isLoading || !hasEnoughQuantity || eligibleWines.length === 0}
-            className="min-h-11 px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+            className="max-lg:min-h-11 px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded text-sm disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {isLoading ? 'Fulfilling...' : 'Fulfill Contract'}
           </button>

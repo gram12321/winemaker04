@@ -10,9 +10,9 @@
 
 **Execution:** Work sequentially through the phases. Each phase is a separate reviewable change, with a narrow implementation plan where the audit reveals specific targets. Human owns commits. Do not start the development server unless the user asks. Follow the validation policy in `readme.md`; do not repeatedly run full suites.
 
-## Current execution status — 2026-11-13
+## Current execution status — 2026-12-18
 
-Source changes now cover the shared shell/interactions and the player-facing routes in all five implementation phases. The route inventory and precise verification gaps are tracked in [the parity matrix](./2026-11-13-equal-mobile-experience-matrix.md). Rendered browser/device parity and project typecheck/build/tests remain outstanding; source-level review is not treated as proof of visual parity.
+The transition and desktop correction have been reviewed together. Keep the compact desktop layout and share data, actions and control semantics with the phone layout. Use available width for layout and input capability for explanations. The [parity matrix](./2026-11-13-equal-mobile-experience-matrix.md) distinguishes rendered Chromium fixture checks from route inventory and outstanding device and live-game checks. The checklist below describes the full release criteria; a source edit alone does not close an item.
 
 ## Experience contract
 

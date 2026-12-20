@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
+import { useIsMobile, useNeedsTouchDisclosure } from '@/hooks';
 import { SimpleCard } from '@/components/ui';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, ResponsiveContainer, Tooltip as RechartsTooltip, ReferenceLine, Area, ComposedChart } from 'recharts';
-import { formatNumber } from '@/lib/utils/utils';
+import { cn, formatNumber } from '@/lib/utils/utils';
 import { calculateVineyardYield, calculateVineYieldProgression, calculateGrapeSuitabilityMetrics } from '@/lib/services';
 import { Vineyard, GrapeVariety, Aspect } from '@/lib/types/types';
 import { activitiesFeature } from '@/lib/features/activities';
@@ -39,6 +40,9 @@ function createVineyard(overrides: Partial<Vineyard>): Vineyard {
 }
 
 export function YieldProjectionTab() {
+  const isMobile = useIsMobile();
+  const needsTouchDisclosure = useNeedsTouchDisclosure();
+  const showHeatmapControls = isMobile || needsTouchDisclosure;
   const [selectedHeatmapCell, setSelectedHeatmapCell] = useState(0);
   const [country, setCountry] = useState<string>('France');
   const [region, setRegion] = useState<string>('Bordeaux');
@@ -216,43 +220,43 @@ export function YieldProjectionTab() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
               <label htmlFor="yield-country" className="block text-sm font-medium text-gray-700 mb-1">Country</label>
-              <select id="yield-country" className="min-h-11 w-full p-2 border rounded" value={country} onChange={e => { setCountry(e.target.value); setRegion(COUNTRY_REGION_MAP[e.target.value as keyof typeof COUNTRY_REGION_MAP][0]); }}>
+              <select id="yield-country" className="max-lg:min-h-11 w-full p-2 border rounded" value={country} onChange={e => { setCountry(e.target.value); setRegion(COUNTRY_REGION_MAP[e.target.value as keyof typeof COUNTRY_REGION_MAP][0]); }}>
                 {availableCountries.map((c: string) => <option key={c} value={c}>{c}</option>)}
               </select>
             </div>
             <div>
               <label htmlFor="yield-region" className="block text-sm font-medium text-gray-700 mb-1">Region</label>
-              <select id="yield-region" className="min-h-11 w-full p-2 border rounded" value={region} onChange={e => setRegion(e.target.value)}>
+              <select id="yield-region" className="max-lg:min-h-11 w-full p-2 border rounded" value={region} onChange={e => setRegion(e.target.value)}>
                 {(availableRegions || []).map((r: string) => <option key={r} value={r}>{r}</option>)}
               </select>
             </div>
             <div>
               <label htmlFor="yield-grape" className="block text-sm font-medium text-gray-700 mb-1">Grape Variety</label>
-              <select id="yield-grape" className="min-h-11 w-full p-2 border rounded" value={grape} onChange={e => setGrape(e.target.value as GrapeVariety)}>
+              <select id="yield-grape" className="max-lg:min-h-11 w-full p-2 border rounded" value={grape} onChange={e => setGrape(e.target.value as GrapeVariety)}>
                 {GRAPE_VARIETIES.map(g => <option key={g} value={g}>{g}</option>)}
               </select>
             </div>
             <div>
               <label htmlFor="yield-hectares" className="block text-sm font-medium text-gray-700 mb-1">Hectares</label>
-              <input id="yield-hectares" className="min-h-11 w-full p-2 border rounded" type="number" min={0.1} step={0.1} value={hectares} onChange={e => setHectares(Number(e.target.value))} />
+              <input id="yield-hectares" className="max-lg:min-h-11 w-full p-2 border rounded" type="number" min={0.1} step={0.1} value={hectares} onChange={e => setHectares(Number(e.target.value))} />
             </div>
             <div>
               <label htmlFor="yield-density" className="block text-sm font-medium text-gray-700 mb-1">Density (vines/ha)</label>
-              <input id="yield-density" className="min-h-11 w-full p-2 border rounded" type="number" min={500} step={100} value={density} onChange={e => setDensity(Number(e.target.value))} />
+              <input id="yield-density" className="max-lg:min-h-11 w-full p-2 border rounded" type="number" min={500} step={100} value={density} onChange={e => setDensity(Number(e.target.value))} />
             </div>
             <div>
               <label htmlFor="yield-ripeness" className="block text-sm font-medium text-gray-700 mb-1">Ripeness</label>
-              <input id="yield-ripeness" className="min-h-11 w-full" type="range" min={0} max={1} step={0.01} value={ripeness} onChange={e => setRipeness(Number(e.target.value))} />
+              <input id="yield-ripeness" className="max-lg:min-h-11 w-full" type="range" min={0} max={1} step={0.01} value={ripeness} onChange={e => setRipeness(Number(e.target.value))} />
               <div className="text-xs text-gray-500">{formatNumber(ripeness, { decimals: 2, forceDecimals: true })}</div>
             </div>
             <div>
               <label htmlFor="yield-health" className="block text-sm font-medium text-gray-700 mb-1">Health</label>
-              <input id="yield-health" className="min-h-11 w-full" type="range" min={0} max={1} step={0.01} value={health} onChange={e => setHealth(Number(e.target.value))} />
+              <input id="yield-health" className="max-lg:min-h-11 w-full" type="range" min={0} max={1} step={0.01} value={health} onChange={e => setHealth(Number(e.target.value))} />
               <div className="text-xs text-gray-500">{formatNumber(health, { decimals: 2, forceDecimals: true })}</div>
             </div>
             <div>
               <label htmlFor="yield-vine-age" className="block text-sm font-medium text-gray-700 mb-1">Vine Age (years)</label>
-              <input id="yield-vine-age" className="min-h-11 w-full" type="range" min={0} max={50} step={1} value={vineAge} onChange={e => setVineAge(Number(e.target.value))} />
+              <input id="yield-vine-age" className="max-lg:min-h-11 w-full" type="range" min={0} max={50} step={1} value={vineAge} onChange={e => setVineAge(Number(e.target.value))} />
               <div className="text-xs text-gray-500">{vineAge} years (Vine Yield: {formatNumber(calculateBaselineVineYield(vineAge), { decimals: 2, forceDecimals: true })})</div>
             </div>
             <div className="flex items-end">
@@ -375,7 +379,7 @@ export function YieldProjectionTab() {
           </div>
 
           {/* 2D Heatmap: Ripeness (X) × Age (Y) → Yield */}
-          <div className="border rounded-lg p-6">
+          <div className="min-w-0 border rounded-lg p-3 sm:p-6">
             <h4 className="text-lg font-semibold mb-2">Yield Heatmap (Ripeness × Age)</h4>
             <p className="text-sm text-gray-600 mb-4">
               Color shows yield (kg) for combinations of ripeness (X axis 0–1) and age (Y axis 0–200). Other parameters use current selections.
@@ -411,28 +415,28 @@ export function YieldProjectionTab() {
                 };
                 return (
                   <div>
-                    <div className="mb-3 space-y-2 text-sm">
-                      <p>Inspect a heatmap cell by tapping it or selecting its coordinates below. Swipe horizontally to see the complete map.</p>
+                    <div className={cn('mb-3 space-y-2 text-sm', !showHeatmapControls && 'sr-only focus-within:not-sr-only')}>
+                      <p>Tap a cell or select its coordinates below.{isMobile && ' Swipe horizontally to see the complete map.'}</p>
                       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                         <label>Heatmap ripeness
-                          <select className="min-h-11 w-full rounded border px-2" value={selectedHeatmapCell % ripenessSteps} onChange={(event) => setSelectedHeatmapCell(Math.floor(selectedHeatmapCell / ripenessSteps) * ripenessSteps + Number(event.target.value))}>
+                          <select className="min-h-[44px] w-full rounded border px-2" value={selectedHeatmapCell % ripenessSteps} onChange={(event) => setSelectedHeatmapCell(Math.floor(selectedHeatmapCell / ripenessSteps) * ripenessSteps + Number(event.target.value))}>
                             {Array.from({ length: ripenessSteps }, (_, index) => <option key={index} value={index}>{formatNumber(index / (ripenessSteps - 1), { decimals: 2, forceDecimals: true })}</option>)}
                           </select>
                         </label>
                         <label>Heatmap vine age
-                          <select className="min-h-11 w-full rounded border px-2" value={Math.floor(selectedHeatmapCell / ripenessSteps)} onChange={(event) => setSelectedHeatmapCell(Number(event.target.value) * ripenessSteps + selectedHeatmapCell % ripenessSteps)}>
+                          <select className="min-h-[44px] w-full rounded border px-2" value={Math.floor(selectedHeatmapCell / ripenessSteps)} onChange={(event) => setSelectedHeatmapCell(Number(event.target.value) * ripenessSteps + selectedHeatmapCell % ripenessSteps)}>
                             {Array.from({ length: ageSteps }, (_, index) => <option key={index} value={index}>{formatNumber(index / (ageSteps - 1) * 200, { decimals: 0 })} years</option>)}
                           </select>
                         </label>
                       </div>
                       <p role="status" className="font-medium">Ripeness {formatNumber(cells[selectedHeatmapCell].r, { decimals: 2, forceDecimals: true })}, age {formatNumber(cells[selectedHeatmapCell].a, { decimals: 0 })} years: {formatNumber(cells[selectedHeatmapCell].y, { decimals: 0 })} kg</p>
                     </div>
-                    <div role="region" aria-label="Yield heatmap" tabIndex={0} className="max-w-full overflow-auto">
+                    <div role="region" aria-label="Yield heatmap" tabIndex={0} className="max-w-full overflow-auto scrollbar-styled">
                       <div
                         className="grid"
                         style={{
-                          gridTemplateColumns: `repeat(${ripenessSteps}, 20px)`,
-                          gridTemplateRows: `repeat(${ageSteps}, 20px)`,
+                          gridTemplateColumns: `repeat(${ripenessSteps}, ${isMobile ? '20px' : 'minmax(8px, 1fr)'})`,
+                          gridTemplateRows: `repeat(${ageSteps}, ${isMobile ? '20px' : 'minmax(8px, 1fr)'})`,
                           gap: 1
                         }}
                       >
@@ -446,12 +450,12 @@ export function YieldProjectionTab() {
                             key={idx}
                             title={`Ripeness ${formatNumber(c.r, {decimals:2, forceDecimals:true})}, Age ${formatNumber(c.a, {decimals:0})}y\nYield ${formatNumber(c.y, {decimals:0})} kg`}
                             style={{ background: toColor(c.y) }}
-                            className={`w-5 h-5 ${selectedHeatmapCell === idx ? 'ring-2 ring-inset ring-black' : ''}`}
+                            className={cn(showHeatmapControls ? 'size-[20px]' : 'size-5', showHeatmapControls && selectedHeatmapCell === idx && 'ring-2 ring-inset ring-black')}
                           />
                         ))}
                       </div>
                     </div>
-                    <div className="flex flex-wrap justify-between gap-2 mt-2 text-xs text-gray-600">
+                    <div className="flex flex-wrap justify-between gap-2 md:flex-nowrap md:gap-0 mt-2 text-xs text-gray-600">
                       <div>Ripeness 0 → 1</div>
                       <div>Age 200y (top to bottom)</div>
                     </div>

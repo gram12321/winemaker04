@@ -293,7 +293,7 @@ export function Login({ onCompanySelected, onCompanyCreated, forcePlayerSelectio
 
   return (
     <div 
-      className="min-h-dvh flex flex-col justify-start sm:justify-center items-center gap-3 overflow-x-hidden px-3 py-4 text-sm sm:gap-4"
+      className="min-h-dvh flex flex-col justify-start sm:justify-center items-center gap-3 overflow-x-hidden px-3 py-4 text-sm sm:gap-4 md:gap-0 md:py-3"
       style={{
         backgroundImage: 'url("/assets/pic/loginbg.webp")',
         backgroundSize: 'cover',
@@ -365,28 +365,26 @@ export function Login({ onCompanySelected, onCompanyCreated, forcePlayerSelectio
                   <div className="mb-4">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                       {availableUsers.map((user) => (
-                        <Card 
-                          key={user.id}
-                          className="hover:bg-accent/50 transition-colors cursor-pointer"
-                          onClick={() => {
-                            void userFeature.account.selectPlayer(user);
-                            setCurrentUser(user);
-                            setShowUserSelection(false);
-                          }}
-                        >
-                          <CardContent className="p-3">
-                            <div className="flex items-center gap-3">
-                              <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-lg">
+                        <Card key={user.id} className="transition-colors hover:bg-accent/50">
+                          <button
+                            type="button"
+                            className="flex w-full items-center gap-3 p-3 text-left"
+                            onClick={() => {
+                              void userFeature.account.selectPlayer(user);
+                              setCurrentUser(user);
+                              setShowUserSelection(false);
+                            }}
+                          >
+                              <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-lg" aria-hidden="true">
                                 {AVATAR_OPTIONS.find(a => a.id === user.avatar)?.emoji || AVATAR_OPTIONS[0].emoji}
-                              </div>
-                              <div>
-                                <h4 className="font-medium">{user.name}</h4>
-                                <p className="text-xs text-muted-foreground">
+                              </span>
+                              <span className="min-w-0 break-words">
+                                <span className="block font-medium">{user.name}</span>
+                                <span className="block text-xs text-muted-foreground">
                                   Member since {formatDate(user.createdAt)}
-                                </p>
-                              </div>
-                            </div>
-                          </CardContent>
+                                </span>
+                              </span>
+                          </button>
                         </Card>
                       ))}
                     </div>
@@ -401,7 +399,7 @@ export function Login({ onCompanySelected, onCompanyCreated, forcePlayerSelectio
                       <div className="space-y-2">
                         <Button 
                           onClick={() => setShowCreateUser(true)}
-                          className="w-full border-wine text-wine hover:bg-wine hover:text-white text-sm"
+                          className="max-lg:min-h-11 w-full border-wine text-wine hover:bg-wine hover:text-white text-sm"
                           variant="outline"
                         >
                           <UserPlus className="h-4 w-4 mr-2" />
@@ -420,7 +418,7 @@ export function Login({ onCompanySelected, onCompanyCreated, forcePlayerSelectio
                             required
                           />
                         </div>
-                        <div className="flex gap-2">
+                        <div className="flex flex-wrap gap-2 max-lg:[&_button]:min-h-11">
                           <Button 
                             type="submit" 
                             disabled={isLoading}

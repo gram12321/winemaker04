@@ -41,10 +41,11 @@ export const BuyMarketCounterpartyPanel: React.FC<BuyMarketCounterpartyPanelProp
 
   return <details open={!isMobile} className="rounded border border-blue-900/60 bg-blue-950/30 p-3 text-xs">
     <summary className="flex min-w-0 cursor-pointer list-none flex-wrap items-center justify-between gap-x-2 gap-y-1">
-      <span className="font-semibold text-blue-300">{getTrustIcon(level)} Market relationship · {config.name}</span>
-      <span className="min-w-0 truncate text-gray-300">{counterpartyName ?? relationship?.counterpartyName ?? 'Unknown seller'}</span>
+      <span className="font-semibold text-blue-300">{getTrustIcon(level)} Market relationship<span className="lg:hidden"> · {config.name}</span></span>
+      <span className="min-w-0 truncate text-gray-300 lg:hidden">{counterpartyName ?? relationship?.counterpartyName ?? 'Unknown seller'}</span>
+      <span className={`hidden font-bold lg:inline ${getBuyMarketCounterpartyTrustColor(level)}`}>{config.name}</span>
     </summary>
-    <div className="mt-3 space-y-2 border-t border-blue-900/50 pt-3">
+    <div className="mt-3 space-y-2 border-t border-blue-900/50 pt-3 lg:mt-2 lg:border-t-0 lg:pt-0">
     <div className="text-gray-400">Seller: <strong className="text-white">{counterpartyName ?? relationship?.counterpartyName ?? 'Unknown'}</strong></div>
     <div className="flex flex-wrap gap-x-4 gap-y-1 text-gray-400"><span>Total purchases: <strong className="text-white">{relationship?.totalPurchases ?? 0}</strong></span><span>Streak: <strong className="text-white">{relationship?.consecutiveYears ?? 0} {(relationship?.consecutiveYears ?? 0) === 1 ? 'year' : 'years'}</strong></span><span>Total bought: <strong className="text-white">{(relationship?.totalUnitsPurchased ?? 0).toLocaleString()} {unitsLabel}</strong></span></div>
     <div className="flex flex-wrap gap-x-4 gap-y-1 text-gray-300"><span>Relationship score: <strong className="text-white">{score.toLocaleString()}</strong></span><span>Year cap: <strong className="text-white">{yearPoints.toLocaleString()} / {yearlyCap.toLocaleString()}</strong></span></div>

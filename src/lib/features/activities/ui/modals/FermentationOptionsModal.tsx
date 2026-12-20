@@ -273,10 +273,10 @@ Note: These effects apply each week while fermentation is active.`
   if (!validation.valid) {
     return (
       <Dialog open={isOpen} onOpenChange={(open) => { if (!open) onClose(); }}>
-        <DialogContent onPointerDownOutside={(event) => event.preventDefault()} aria-describedby={undefined} className="max-w-lg overflow-y-auto">
+        <DialogContent onPointerDownOutside={(event) => event.preventDefault()} aria-describedby={undefined} overlayClassName="lg:bg-black/50" className="max-w-lg overflow-y-auto">
           <DialogTitle className="pr-10 text-xl font-bold">Cannot Start Fermentation</DialogTitle>
           <p className="text-red-600">{validation.reason}</p>
-          <button type="button" className="min-h-11 rounded border px-4 py-2" onClick={onClose}>Close</button>
+          <div className="flex justify-end"><button type="button" className="max-lg:min-h-11 max-lg:w-full px-4 py-2 border border-gray-300 rounded shadow-sm text-gray-700 bg-white hover:bg-gray-50" onClick={onClose}>Close</button></div>
         </DialogContent>
       </Dialog>
     );
@@ -288,6 +288,7 @@ Note: These effects apply each week while fermentation is active.`
   const customContent = (
     <div className="mb-4 space-y-3">
       <UnifiedTooltip
+        triggerAsChild
         content={
           <div className="whitespace-pre-line text-xs">
             {modalTooltip}

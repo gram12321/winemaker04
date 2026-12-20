@@ -82,16 +82,16 @@ const TableHead = React.forwardRef<
       isSorted && 'text-foreground',
       className
     )}
-    onClick={sortable ? onSort : undefined}
+    aria-sort={isSorted ? (sortIndicator === '^' ? 'ascending' : 'descending') : undefined}
     {...props}
   >
     {sortable ? (
-      <div className="flex items-center justify-between">
+      <button type="button" className="flex w-full items-center justify-between text-left max-lg:min-h-11" onClick={onSort}>
         <span>{children}</span>
-        <span className="text-xs ml-1 opacity-60">
+        <span className="text-xs ml-1 opacity-60" aria-hidden="true">
           {sortIndicator || '^v'}
         </span>
-      </div>
+      </button>
     ) : (
       children
     )}

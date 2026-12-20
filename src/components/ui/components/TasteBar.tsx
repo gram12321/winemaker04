@@ -35,7 +35,7 @@ export function TasteBar({
   const rangeSummary = `${formatNumber(min, { decimals: 2, forceDecimals: true })} - ${formatNumber(max, { decimals: 2, forceDecimals: true })}`;
 
   return (
-    <div className="grid grid-cols-[10rem_1fr_3.5rem] items-center gap-3 border-b border-gray-200 py-2 last:border-b-0 text-[11px]">
+    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 border-b border-gray-200 py-2 last:border-b-0 text-xs sm:grid-cols-[10rem_minmax(0,1fr)_3.5rem] lg:text-[11px]">
       <div className="min-w-0">
         <div className="truncate font-medium text-foreground" title={label}>
           {label}
@@ -66,7 +66,7 @@ export function TasteBar({
         density="compact"
         showMobileHint={true}
         mobileHintVariant="corner-dot"
-        triggerClassName="relative h-3 w-full cursor-help overflow-hidden rounded-full bg-gray-200"
+        triggerClassName="w-full cursor-help max-sm:col-span-2 max-sm:row-start-2"
       >
         <div className="relative h-3 w-full overflow-hidden rounded-full bg-gray-200">
           <div

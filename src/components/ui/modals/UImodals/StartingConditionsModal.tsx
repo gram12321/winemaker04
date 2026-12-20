@@ -4,7 +4,6 @@
 import React, { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '../../shadCN/dialog';
 import { Button } from '../../shadCN/button';
-import { ScrollArea } from '../../shadCN/scroll-area';
 import { StartingCountry, STARTING_CONDITIONS, getStartingCountries } from '@/lib/constants/startingConditions';
 import { SPECIALIZED_ROLES } from '@/lib/constants/staffConstants';
 import { companyFeature, type ApplyStartingConditionsResult, type VineyardPreview } from '@/lib/features/company';
@@ -207,49 +206,45 @@ export const StartingConditionsModal: React.FC<StartingConditionsModalProps> = (
         }
       }}
     >
-      <DialogContent className="max-w-7xl max-h-[90vh] p-0 overflow-hidden flex flex-col">
-        <DialogHeader className="sr-only">
-          <DialogTitle>{modalTitle}</DialogTitle>
-          <DialogDescription>{modalDescription}</DialogDescription>
+      <DialogContent className="max-w-7xl gap-0 p-0 lg:flex lg:flex-col lg:overflow-hidden lg:gap-4 [&>button]:text-white">
+        <DialogHeader className="bg-wine p-3 text-left text-white max-lg:pr-12 lg:px-6 lg:py-4 lg:pr-12 [overflow-wrap:anywhere]">
+          <DialogTitle className="text-lg font-semibold lg:text-2xl">{modalTitle}</DialogTitle>
+          <DialogDescription className="text-sm text-white/80">{modalDescription}</DialogDescription>
         </DialogHeader>
-        <div className="bg-wine text-white px-6 py-4">
-          <h2 className="text-2xl font-semibold">{modalTitle}</h2>
-          <p className="text-sm text-white/80 mt-1">{modalDescription}</p>
-        </div>
 
-        <div className="flex-1 min-h-0 px-6 py-6 overflow-y-auto">
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[320px_minmax(0,1.4fr)_320px]">
+        <div className="min-w-0 p-3 [overflow-wrap:anywhere] sm:p-6 lg:min-h-0 lg:flex-1 lg:overflow-y-auto scrollbar-styled">
+          <div className="grid grid-cols-1 gap-4 lg:gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_minmax(0,1fr)]">
             {/* Country Selection */}
             <div className="space-y-3">
               <h3 className="font-semibold text-sm text-gray-700 uppercase">Select Country</h3>
-              <ScrollArea className="h-[380px] pr-2">
-                <div className="space-y-2">
-                  {countries.map((country) => {
-                    const condition = STARTING_CONDITIONS[country];
-                    const isSelected = selectedCountry === country;
-                    
-                    return (
-                      <div
-                        key={country}
-                        className={`
-                          p-3 rounded-lg border-2 cursor-pointer transition-all
-                          ${isSelected 
-                            ? 'border-wine bg-wine/10' 
-                            : 'border-gray-200 hover:border-wine/50 hover:bg-gray-50'
-                          }
-                        `}
-                        onClick={() => setSelectedCountry(country)}
-                      >
-                        <div className="flex items-center gap-2 mb-1">
-                          <span className={getFlagIcon(country)}></span>
-                          <h4 className="font-semibold">{condition.name}</h4>
-                        </div>
-                        <p className="text-xs text-gray-600">{condition.description}</p>
-                      </div>
-                    );
-                  })}
-                </div>
-              </ScrollArea>
+              <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1 lg:max-h-[380px] lg:overflow-y-auto lg:pr-2 scrollbar-styled">
+                {countries.map((country) => {
+                  const condition = STARTING_CONDITIONS[country];
+                  const isSelected = selectedCountry === country;
+
+                  return (
+                    <button
+                      type="button"
+                      aria-pressed={isSelected}
+                      key={country}
+                      className={`
+                        rounded-lg border-2 p-3 text-left transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-wine
+                        ${isSelected
+                          ? 'border-wine bg-wine/10'
+                          : 'border-gray-200 hover:border-wine/50 hover:bg-gray-50'
+                        }
+                      `}
+                      onClick={() => setSelectedCountry(country)}
+                    >
+                      <span className="flex items-center gap-2 mb-1">
+                        <span className={getFlagIcon(country)}></span>
+                        <span className="font-semibold">{condition.name}</span>
+                      </span>
+                      <span className="block text-xs text-gray-600">{condition.description}</span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             {/* Details Panel */}
@@ -486,7 +481,7 @@ export const StartingConditionsModal: React.FC<StartingConditionsModalProps> = (
           </div>
 
           {/* Footer Actions */}
-          <div className="flex justify-end gap-3 mt-6 pt-4 border-t">
+          <div className="mt-6 flex flex-wrap justify-end gap-3 border-t pt-4 max-lg:[&>button]:min-h-11">
             <Button
               variant="outline"
               onClick={handleClose}

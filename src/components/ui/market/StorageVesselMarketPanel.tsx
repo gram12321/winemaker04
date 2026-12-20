@@ -28,6 +28,10 @@ interface StorageVesselMarketPanelProps {
   sourceFilter?: BuyMarketSourceFilter;
 }
 
+function vesselAge(offer: StorageVesselMarketOffer, year: number) {
+  return Math.max(0, year - offer.payload.productionYear);
+}
+
 function getPriceDriverSummary(priceBreakdown: StorageVesselPriceBreakdown): { increases: string[]; reduces: string[] } {
   const increases: string[] = [];
   const reduces: string[] = [];
@@ -126,7 +130,10 @@ export const StorageVesselMarketPanel: React.FC<StorageVesselMarketPanelProps> =
   useEffect(() => { void loadOffers(); }, [loadOffers]);
 
   const filteredOffers = useMemo(() => offers.filter((offer) => isBuyMarketOfferInSourceFilter(offer, sourceFilter)), [offers, sourceFilter]);
+  const getQuantity = useCallback((offer: StorageVesselMarketOffer) => Math.max(1, Math.min(quantityByOfferId[offer.id] ?? 1, offer.availableUnits)), [quantityByOfferId]);
 
+  const marketState = getGameState();
+  const currentYear = marketState.currentYear ?? 0;
   const sortedOffers = useMemo(() => !sortDirection ? filteredOffers : [...filteredOffers].sort((left, right) => {
     const value = (offer: StorageVesselMarketOffer): string | number => ({
       supplier: offer.source.seller.name,
@@ -134,38 +141,31 @@ export const StorageVesselMarketPanel: React.FC<StorageVesselMarketPanelProps> =
       vessel: offer.payload.vesselName ?? '',
       capacity: offer.payload.capacityLitres,
       material: offer.payload.material,
-      age: offer.payload.productionYear,
+      age: vesselAge(offer, currentYear),
       quality: offer.payload.qualityScore,
       condition: offer.payload.condition ?? 1,
       fills: offer.payload.fillHistory ?? 0,
       cleanliness: offer.payload.cleanliness ?? 'clean',
       available: offer.availableUnits,
       price: offer.pricePerVessel,
-      quantity: offer.availableUnits,
+      quantity: getQuantity(offer),
     }[sortKey] ?? offer.payload.qualityScore);
-    const result = value(left) > value(right) ? 1 : value(left) < value(right) ? -1 : 0;
+    const a = value(left);
+    const b = value(right);
+    const result = a > b ? 1 : a < b ? -1 : 0;
     return sortDirection === 'asc' ? result : -result;
-  }), [filteredOffers, sortDirection, sortKey]);
+  }), [currentYear, filteredOffers, getQuantity, sortDirection, sortKey]);
 
   const selectedOffer = useMemo(() => sortedOffers.find((offer) => offer.id === selectedOfferId) ?? sortedOffers[0] ?? null, [selectedOfferId, sortedOffers]);
-  const getQuantity = useCallback((offer: StorageVesselMarketOffer) => Math.max(1, Math.min(quantityByOfferId[offer.id] ?? 1, offer.availableUnits)), [quantityByOfferId]);
   const selectedQuantity = selectedOffer ? getQuantity(selectedOffer) : 1;
   const selectedPriceBreakdown = selectedOffer?.priceBreakdown;
   const selectedTotal = selectedOffer ? selectedOffer.pricePerVessel * selectedQuantity : 0;
-  const marketState = getGameState();
   const selectedRelationship = selectedOffer?.counterpartyRelationship;
-  const currentYear = marketState.currentYear ?? 0;
 
   const trustPreview = useMemo(() => {
     if (!selectedOffer) return null;
     return getBuyMarketRelationshipPreview(selectedRelationship, selectedTotal, companyValue, currentYear);
   }, [companyValue, currentYear, selectedOffer, selectedRelationship, selectedTotal]);
-
-  const headerWithTooltip = useCallback((label: string, tooltip: string) => (
-    <UnifiedTooltip title={label} content={<span className="text-xs leading-snug">{tooltip}</span>}>
-      <span className="cursor-help underline decoration-dotted underline-offset-2">{label}</span>
-    </UnifiedTooltip>
-  ), []);
 
   const columns = useMemo<MarketOfferTableColumn<StorageVesselMarketOffer>[]>(() => [
     {
@@ -187,17 +187,17 @@ export const StorageVesselMarketPanel: React.FC<StorageVesselMarketPanelProps> =
       className: 'min-w-[190px]',
       render: (offer) => <div className="font-medium text-white">{offer.payload.vesselName ?? 'Assigned on purchase'}</div>,
     },
-    { key: 'capacity', header: headerWithTooltip('Capacity', 'Fixed capacity for each individually owned vessel.'), sortable: true, mobileSummary: true, className: 'text-right', render: (offer) => `${offer.payload.capacityLitres.toLocaleString()} L` },
+    { key: 'capacity', header: 'Capacity', description: 'Fixed capacity for each individually owned vessel.', sortable: true, mobileSummary: true, className: 'text-right', render: (offer) => `${offer.payload.capacityLitres.toLocaleString()} L` },
     { key: 'material', header: 'Material', sortable: true, className: 'text-right capitalize', render: (offer) => offer.payload.material.replace('_', ' ') },
-    { key: 'age', header: headerWithTooltip('Vessel age', 'Production year and current vessel age.'), sortable: true, className: 'text-right', render: (offer) => `${Math.max(0, (currentYear || offer.payload.productionYear) - offer.payload.productionYear)} years (${offer.payload.productionYear})` },
-    { key: 'quality', header: headerWithTooltip('Quality', 'Vessel quality is shown now; its gameplay effects remain deferred.'), sortable: true, mobileSummary: true, className: 'text-right', render: (offer) => <span className={getColorClass(offer.payload.qualityScore)}>{getQualityInfo(offer.payload.qualityScore).category} ({offer.payload.qualityScore.toFixed(2)})</span> },
+    { key: 'age', header: 'Vessel age', description: 'Production year and current vessel age.', sortable: true, className: 'text-right', render: (offer) => `${vesselAge(offer, currentYear)} years (${offer.payload.productionYear})` },
+    { key: 'quality', header: 'Quality', description: 'Vessel quality is shown now; its gameplay effects remain deferred.', sortable: true, mobileSummary: true, className: 'text-right', render: (offer) => <span className={getColorClass(offer.payload.qualityScore)}>{getQualityInfo(offer.payload.qualityScore).category} ({offer.payload.qualityScore.toFixed(2)})</span> },
     { key: 'condition', header: 'Condition', sortable: true, mobileSummary: true, className: 'text-right', render: (offer) => `${Math.round((offer.payload.condition ?? 1) * 100)}%` },
     { key: 'fills', header: 'Fills', sortable: true, className: 'text-right', render: (offer) => offer.payload.fillHistory ?? 0 },
     { key: 'cleanliness', header: 'Cleanliness', sortable: true, className: 'text-right capitalize', render: (offer) => offer.payload.cleanliness ?? 'clean' },
-    { key: 'available', header: headerWithTooltip('Supply', 'Global assets are one-off. Local supplier stock is company-specific.'), sortable: true, mobileSummary: true, className: 'text-right', render: (offer) => offer.source.kind === 'supplier_stock' ? `${offer.availableUnits} vessels` : '1 vessel' },
+    { key: 'available', header: 'Supply', description: 'Global assets are one-off. Local supplier stock is company-specific.', sortable: true, mobileSummary: true, className: 'text-right', render: (offer) => offer.source.kind === 'supplier_stock' ? `${offer.availableUnits} vessels` : '1 vessel' },
     {
       key: 'price',
-      header: headerWithTooltip('Price', 'Hover the price to see the factors used for this market source.'),
+      header: 'Price', description: 'Open the price details to see the factors used for this market source.',
       sortable: true,
       mobileSummary: true,
       className: 'text-right text-amber-300',
@@ -207,11 +207,20 @@ export const StorageVesselMarketPanel: React.FC<StorageVesselMarketPanelProps> =
       key: 'quantity',
       header: 'Quantity',
       sortable: true,
-      mobileSummary: true,
+      mobileSummary: 'full',
       className: 'w-[160px] text-right',
-      render: (offer) => <div onClick={(event) => event.stopPropagation()}><MarketQuickBuyRowAction quantity={getQuantity(offer)} maxQuantity={offer.availableUnits} unitLabel="vessel(s)" disabled={loading} onQuantityChange={(quantity) => setQuantityByOfferId((current) => ({ ...current, [offer.id]: quantity }))} />{errorByOfferId[offer.id] && <div className="mt-1 flex justify-end gap-1 text-[11px] text-red-300"><AlertTriangle className="h-3 w-3" />{errorByOfferId[offer.id]}</div>}</div>,
+      render: (offer) => (
+        <div onClick={(event) => event.stopPropagation()}>
+          <MarketQuickBuyRowAction quantity={getQuantity(offer)} maxQuantity={offer.availableUnits} unitLabel="vessel(s)" disabled={loading}
+            onQuantityChange={(quantity) => {
+              setSelectedOfferId(offer.id);
+              setQuantityByOfferId((current) => ({ ...current, [offer.id]: quantity }));
+            }} />
+          {errorByOfferId[offer.id] && <div className="mt-1 flex justify-end gap-1 text-[11px] text-red-300"><AlertTriangle className="h-3 w-3" />{errorByOfferId[offer.id]}</div>}
+        </div>
+      ),
     },
-  ], [currentYear, errorByOfferId, getQuantity, headerWithTooltip, loading]);
+  ], [currentYear, errorByOfferId, getQuantity, loading]);
 
   const handlePurchase = useCallback(async () => {
     if (!selectedOffer) return;
@@ -234,7 +243,7 @@ export const StorageVesselMarketPanel: React.FC<StorageVesselMarketPanelProps> =
   const drivers = selectedPriceBreakdown ? getPriceDriverSummary(selectedPriceBreakdown) : null;
 
   return <>
-    <div className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain p-3 sm:p-0">
+    <div className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain p-3 scrollbar-styled sm:p-0 lg:overflow-visible">
     <div className="grid grid-cols-1 items-start gap-3 xl:grid-cols-3">
       <div className="rounded border border-cyan-800/70 bg-cyan-950/20 p-3 text-xs">
         <div className="flex flex-wrap items-center gap-2">
@@ -253,7 +262,7 @@ export const StorageVesselMarketPanel: React.FC<StorageVesselMarketPanelProps> =
       {selectedOffer && selectedPriceBreakdown ? (
         <div className="rounded border border-gray-700/70 bg-gray-800 p-3 text-sm">
           <div className="mb-3 text-xs font-medium uppercase tracking-wide text-gray-400">Purchase Summary</div>
-          <div className="flex flex-wrap items-end justify-between gap-3 border-b border-gray-700 pb-3">
+          <div className="flex flex-wrap items-end justify-between gap-3 border-b border-gray-700 pb-3 lg:flex-nowrap">
             <div>
               <PriceCalculationTooltip breakdown={selectedPriceBreakdown} isSupplierStock={selectedOffer.source.kind === 'supplier_stock'}>
                 <div className="cursor-help text-2xl font-bold text-amber-300 underline decoration-dotted underline-offset-4">{formatNumber(selectedPriceBreakdown.finalPricePerVessel, { currency: true, decimals: 0 })}<span className="ml-1 text-sm font-normal text-gray-400 no-underline">/vessel</span></div>
@@ -267,7 +276,7 @@ export const StorageVesselMarketPanel: React.FC<StorageVesselMarketPanelProps> =
           </div>
           <div className="mt-3 text-xs">
             <UnifiedTooltip title="What affects vessel price?" content={<span className="text-xs leading-snug">Material, vessel state, and the seller relationship adjust each quote. Local supplier stock also has supplier terms and company reputation. Open the price details for exact multipliers.</span>}>
-              <div className="inline-flex cursor-help items-center gap-1 text-gray-400"><span>Price drivers</span><span className="inline-flex h-4 w-4 items-center justify-center rounded-full border border-gray-600 text-[10px] text-gray-300">?</span></div>
+              <span className="cursor-help text-gray-400 underline decoration-dotted underline-offset-2">Price drivers</span>
             </UnifiedTooltip>
             {drivers && drivers.increases.length > 0 && <div className="mt-1 text-amber-200">Higher: {drivers.increases.join(' · ')}</div>}
             {drivers && drivers.reduces.length > 0 && <div className="mt-1 text-emerald-200">Lower: {drivers.reduces.join(' · ')}</div>}
@@ -286,6 +295,6 @@ export const StorageVesselMarketPanel: React.FC<StorageVesselMarketPanelProps> =
     {sortedOffers.length === 0 && !loadError && <div className="rounded border border-gray-700 bg-gray-800/90 p-4 text-sm text-gray-300">No vessel offers are currently available for this source.</div>}
 
     </div>
-    <DialogFooter className="sticky bottom-0 z-10 shrink-0 gap-2 border-t border-gray-700 bg-gray-900/95 p-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] backdrop-blur sm:static sm:border-0 sm:bg-transparent sm:p-0 sm:pb-0"><Button variant="outline" onClick={onClose} disabled={loading}>Cancel</Button><Button className="bg-amber-600 hover:bg-amber-500" disabled={loading || !selectedOffer} onClick={() => void handlePurchase()}>{loading ? 'Buying...' : `Buy for ${formatNumber(selectedTotal, { currency: true, decimals: 0 })}`}</Button></DialogFooter>
+    <DialogFooter className="sticky bottom-0 z-10 shrink-0 gap-2 border-t border-gray-700 bg-gray-900/95 p-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] backdrop-blur max-lg:[&_button]:min-h-11 sm:static sm:border-0 sm:bg-transparent sm:p-0 sm:pb-0"><Button variant="outline" onClick={onClose} disabled={loading}>Cancel</Button><Button className="bg-amber-600 hover:bg-amber-500" disabled={loading || !selectedOffer} onClick={() => void handlePurchase()}>{loading ? 'Buying...' : `Buy for ${formatNumber(selectedTotal, { currency: true, decimals: 0 })}`}</Button></DialogFooter>
   </>;
 };

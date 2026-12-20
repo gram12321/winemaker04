@@ -181,7 +181,7 @@ export const CharacteristicBar: React.FC<CharacteristicBarProps> = ({
           density="compact"
           showMobileHint={true}
           mobileHintVariant="corner-dot"
-          triggerClassName="relative w-full h-3 bg-gray-200 rounded-full overflow-hidden cursor-help"
+          triggerClassName="w-full cursor-help"
         >
           <div 
             className="relative w-full h-3 bg-gray-200 rounded-full overflow-hidden cursor-help"

@@ -267,26 +267,26 @@ const CompanyOverview: React.FC<CompanyOverviewProps> = ({ onNavigate }) => {
     <div className="space-y-3">
       {/* Company Banner */}
       <div 
-        className="h-28 bg-cover bg-center rounded-lg relative"
+        className="flex min-h-28 items-end overflow-hidden rounded-lg bg-cover bg-center"
         style={{
           backgroundImage: "url('https://images.unsplash.com/photo-1506377247377-2a5b3b417ebb?w=1200&h=400&fit=crop')"
         }}
       >
-            <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-amber-900 to-transparent p-2">
-          <div className="flex flex-wrap items-end justify-between gap-2">
+        <div className="w-full bg-gradient-to-t from-amber-900 to-amber-950/60 p-2 lg:to-transparent">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between lg:gap-0">
             <div className="min-w-0 flex-1">
-              <h2 className="flex items-center gap-2 break-words text-base font-semibold text-white">
-                <Building2 className="h-4 w-4" />
-                {company?.name || gameState.companyName || 'My Winery'}
+              <h2 className="flex items-center gap-2 text-base font-semibold text-white">
+                <Building2 className="size-4 shrink-0" />
+                <span className="min-w-0 break-words">{company?.name || gameState.companyName || 'My Winery'}</span>
               </h2>
               <p className="text-white/90 text-[10px] mt-0.5">{formatCompanyGameDate()}</p>
             </div>
             {onNavigate && (
-              <div className="flex flex-wrap justify-end gap-1.5">
+              <div className="flex flex-wrap gap-1.5 sm:justify-end">
                 <Button 
                   variant="outline" 
                   size="sm" 
-                  className="min-h-10 bg-white/10 border-white/20 text-white hover:bg-white/20 px-2 py-1"
+                  className="max-lg:min-h-10 bg-white/10 border-white/20 text-white hover:bg-white/20 px-2 py-1"
                   onClick={() => onNavigate('profile')}
                 >
                   Profile
@@ -294,7 +294,7 @@ const CompanyOverview: React.FC<CompanyOverviewProps> = ({ onNavigate }) => {
                 <Button 
                   variant="outline" 
                   size="sm" 
-                  className="min-h-10 bg-white/10 border-white/20 text-white hover:bg-white/20 px-2 py-1"
+                  className="max-lg:min-h-10 bg-white/10 border-white/20 text-white hover:bg-white/20 px-2 py-1"
                   onClick={() => onNavigate('highscores')}
                 >
                   Leaderboards
@@ -452,11 +452,11 @@ const CompanyOverview: React.FC<CompanyOverviewProps> = ({ onNavigate }) => {
                   {[...firstTabGroup, ...secondTabGroup].map((scoreType) => (
                     <button
                       key={scoreType}
-                      className={`flex items-center gap-2 rounded-md bg-muted/60 px-2 py-1.5 max-w-full hover:bg-muted ${selectedScoreType === scoreType ? 'ring-1 ring-primary' : ''}`}
+                      className={`flex max-lg:min-h-11 items-center gap-2 rounded-md bg-muted/60 px-2 py-1.5 max-w-full hover:bg-muted ${selectedScoreType === scoreType ? 'ring-1 ring-primary' : ''}`}
                       onClick={() => { setSelectedScoreType(scoreType); loadContext(scoreType); }}
                     >
                       <span className="shrink-0">{getTabIcon(scoreType)}</span>
-                      <span className="text-[11px] text-muted-foreground truncate max-w-[28vw] sm:max-w-[14vw] md:max-w-[10vw]">
+                      <span className="text-xs text-muted-foreground lg:truncate lg:max-w-[10vw] lg:text-[11px]">
                         {getTabTitle(scoreType)}
                       </span>
                       <span className={`text-[11px] font-medium whitespace-nowrap ${getRankingColorClass(rankings[scoreType])}`}>
@@ -469,13 +469,13 @@ const CompanyOverview: React.FC<CompanyOverviewProps> = ({ onNavigate }) => {
                 {/* Context viewer */}
                 <div className="mt-3 border rounded-md">
                   <div className="flex items-center justify-between px-2 py-1.5 bg-muted/50 rounded-t-md">
-                    <button className="p-1 hover:text-primary" onClick={goPrev} aria-label="Previous">
+                    <button className="p-1 hover:text-primary max-lg:size-11 max-lg:grid max-lg:place-items-center" onClick={goPrev} aria-label="Previous">
                       <ChevronLeft className="h-4 w-4" />
                     </button>
                     <div className="text-xs font-medium">
                       {getTabIcon(selectedScoreType)} <span className="ml-1">{getTabTitle(selectedScoreType)}</span>
                     </div>
-                    <button className="p-1 hover:text-primary" onClick={goNext} aria-label="Next">
+                    <button className="p-1 hover:text-primary max-lg:size-11 max-lg:grid max-lg:place-items-center" onClick={goNext} aria-label="Next">
                       <ChevronRight className="h-4 w-4" />
                     </button>
                   </div>

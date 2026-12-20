@@ -4,6 +4,7 @@ import { getWeatherIcon, getWeatherLabel } from '@/lib/features/weather';
 import { DialogProps } from '@/lib/types/UItypes';
 import { Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Slider, UnifiedTooltip } from '@/components/ui';
 import { MarketOfferTable, type MarketOfferTableColumn } from '../../market/MarketOfferTable';
+import { MarketQuantityInput } from '../../market/MarketQuantityInput';
 import { COOPERATIVE_LEVELS } from '@/lib/constants/cooperativeConstants';
 import {
   GrapeBuyer,
@@ -272,6 +273,17 @@ const SellGrapesModal: React.FC<SellGrapesModalProps> = ({ isOpen, onClose, batc
     return Math.max(0, buyerLoyaltyById[buyer.id]?.level ?? 0);
   }, [buyerLoyaltyById]);
 
+  const getSaleSelection = useCallback((buyer: GrapeBuyer) => {
+    const batchKg = batch?.quantity ?? 0;
+    const maxKg = buyer.id === 'bulk_buyer' ? batchKg : Math.max(0, Math.min(batchKg, buyer.remainingSeasonLimitKg ?? batchKg));
+    // Include a final partial step so a buyer's exact remaining capacity is
+    // reachable again after editing the percentage of a large batch.
+    const maxPercent = batchKg > 0 ? Math.max(1, Math.ceil((maxKg * 100) / batchKg)) : 1;
+    const percent = Math.min(salePercentageByBuyerId[buyer.id] ?? 100, maxPercent);
+    const quantityKg = maxKg > 0 ? Math.max(1, Math.min(maxKg, Math.round((batchKg * percent) / 100))) : 0;
+    return { maxKg, maxPercent, percent, quantityKg };
+  }, [batch, salePercentageByBuyerId]);
+
   const filteredAndSortedBuyers = useMemo(() => {
     const filtered = buyers.filter((buyer) => {
       if (grapeFilter !== 'all' && buyer.favoriteGrapes && !buyer.favoriteGrapes.includes(grapeFilter as GrapeVariety)) return false;
@@ -287,8 +299,6 @@ const SellGrapesModal: React.FC<SellGrapesModalProps> = ({ isOpen, onClose, batc
       const rightTrust = getBuyerTrustLevel(right);
       const leftCaps = left.remainingSeasonLimitKg ?? Number.MAX_SAFE_INTEGER;
       const rightCaps = right.remainingSeasonLimitKg ?? Number.MAX_SAFE_INTEGER;
-      const leftQuantity = Math.max(1, Math.min(batch?.quantity ?? 0, left.remainingSeasonLimitKg ?? batch?.quantity ?? 0));
-      const rightQuantity = Math.max(1, Math.min(batch?.quantity ?? 0, right.remainingSeasonLimitKg ?? batch?.quantity ?? 0));
       const leftMarket = getGrapeBuyerMarketIndex(left);
       const rightMarket = getGrapeBuyerMarketIndex(right);
 
@@ -300,7 +310,7 @@ const SellGrapesModal: React.FC<SellGrapesModalProps> = ({ isOpen, onClose, batc
               : sortKey === 'market' ? leftMarket
                 : sortKey === 'price' ? leftPrice
                   : sortKey === 'caps' ? leftCaps
-                    : sortKey === 'quantity' ? leftQuantity
+                    : sortKey === 'quantity' ? getSaleSelection(left).quantityKg
                       : sortKey === 'supply' ? (left.remainingSeasonLimitKg ?? 0)
                         : left.name;
 
@@ -312,7 +322,7 @@ const SellGrapesModal: React.FC<SellGrapesModalProps> = ({ isOpen, onClose, batc
               : sortKey === 'market' ? rightMarket
                 : sortKey === 'price' ? rightPrice
                   : sortKey === 'caps' ? rightCaps
-                    : sortKey === 'quantity' ? rightQuantity
+                    : sortKey === 'quantity' ? getSaleSelection(right).quantityKg
                       : sortKey === 'supply' ? (right.remainingSeasonLimitKg ?? 0)
                         : right.name;
 
@@ -322,7 +332,7 @@ const SellGrapesModal: React.FC<SellGrapesModalProps> = ({ isOpen, onClose, batc
     });
 
     return sorted;
-  }, [batch, buyers, grapeFilter, getBuyerPayoutPerKg, getBuyerTrustLevel, sortDirection, sortKey]);
+  }, [batch, buyers, grapeFilter, getBuyerPayoutPerKg, getBuyerTrustLevel, getSaleSelection, sortDirection, sortKey]);
 
   useEffect(() => {
     if (filteredAndSortedBuyers.length === 0) {
@@ -352,29 +362,7 @@ const SellGrapesModal: React.FC<SellGrapesModalProps> = ({ isOpen, onClose, batc
     }
   }, [sortDirection, sortKey]);
 
-  const getSalePercentageForBuyer = useCallback((buyer: GrapeBuyer): number => {
-    const current = salePercentageByBuyerId[buyer.id];
-    if (typeof current !== 'number') return 100;
-    return Math.max(1, Math.min(100, Math.round(current)));
-  }, [salePercentageByBuyerId]);
-
-  const selectedSellPercentage = useMemo(() => {
-    if (!selectedBuyer) return 100;
-    return getSalePercentageForBuyer(selectedBuyer);
-  }, [getSalePercentageForBuyer, selectedBuyer]);
-  const maxSelectableKg = useMemo(() => {
-    if (!batch) return 0;
-    if (selectedBuyer?.id === 'bulk_buyer' || !selectedBuyer || selectedBuyer.remainingSeasonLimitKg === undefined) return batch.quantity;
-    return Math.max(0, Math.min(batch.quantity, selectedBuyer.remainingSeasonLimitKg));
-  }, [batch, selectedBuyer]);
-
-  const selectedQuantityKg = useMemo(() => {
-    if (!batch || maxSelectableKg <= 0) return 0;
-    return Math.max(1, Math.min(maxSelectableKg, Math.round((batch.quantity * selectedSellPercentage) / 100)));
-  }, [batch, selectedSellPercentage, maxSelectableKg]);
-  const exceedsBuyerCap = useMemo(() => {
-    return selectedQuantityKg > maxSelectableKg;
-  }, [selectedQuantityKg, maxSelectableKg]);
+  const selectedQuantityKg = selectedBuyer ? getSaleSelection(selectedBuyer).quantityKg : 0;
 
   const loyaltyPreview = useMemo(() => {
     if (!selectedBuyer || selectedBuyer.id === 'bulk_buyer' || selectedQuantityKg <= 0) return null;
@@ -392,7 +380,7 @@ const SellGrapesModal: React.FC<SellGrapesModalProps> = ({ isOpen, onClose, batc
   }, [selectedBuyer, selectedQuantityKg, buyerLoyalty, companyValue]);
 
   const pricing: GrapeSalePricing | null = useMemo(() => {
-    if (!batch || !selectedBuyer || selectedBuyer.id === 'bulk_buyer') return null;
+    if (!batch || !selectedBuyer || selectedBuyer.id === 'bulk_buyer' || selectedQuantityKg <= 0) return null;
     const prestige = getGameState().prestige ?? 0;
     // For the cooperative, use the membership-aware floor price
     let floorOverride: number | undefined;
@@ -438,19 +426,10 @@ const SellGrapesModal: React.FC<SellGrapesModalProps> = ({ isOpen, onClose, batc
   const buyerColumns = useMemo<MarketOfferTableColumn<GrapeBuyer>[]>(() => {
     if (!batch) return [];
 
-    const columnHeader = (label: string, tooltip: string) => (
-      <UnifiedTooltip title={label} content={<span className="text-xs leading-snug">{tooltip}</span>}>
-        <span className="inline-flex items-center gap-1">
-          <span>{label}</span>
-          <span className="inline-flex h-4 w-4 items-center justify-center rounded-full border border-gray-600 text-[10px] text-gray-300">?</span>
-        </span>
-      </UnifiedTooltip>
-    );
-
     return [
       {
         key: 'offer',
-        header: columnHeader('Offer', 'Buyer name and relationship context. Use this column to inspect the buyer first.'),
+        header: 'Offer', description: 'Buyer name and relationship context. Use this column to inspect the buyer first.',
         sortable: true,
         className: 'w-[22%] min-w-[220px]',
         render: (buyer) => {
@@ -495,7 +474,7 @@ const SellGrapesModal: React.FC<SellGrapesModalProps> = ({ isOpen, onClose, batc
       },
       {
         key: 'batch',
-        header: columnHeader('Batch', 'The selected batch details. This stays visible while you compare buyers.'),
+        header: 'Batch', description: 'The selected batch details. This stays visible while you compare buyers.',
         sortable: true,
         className: 'w-[18%] min-w-[150px]',
         render: () => (
@@ -509,7 +488,7 @@ const SellGrapesModal: React.FC<SellGrapesModalProps> = ({ isOpen, onClose, batc
       },
       {
         key: 'favorite',
-        header: columnHeader('Favorite Grape', 'Buyer preferred grapes. Matching grapes can grant a favorite-grape bonus.'),
+        header: 'Favorite Grape', description: 'Buyer preferred grapes. Matching grapes can grant a favorite-grape bonus.',
         sortable: true,
         className: 'w-[12%] min-w-[140px]',
         render: (buyer) => {
@@ -532,7 +511,7 @@ const SellGrapesModal: React.FC<SellGrapesModalProps> = ({ isOpen, onClose, batc
       },
       {
         key: 'state',
-        header: columnHeader('State', 'The current sellable batch state. Different states can carry different value.'),
+        header: 'State', description: 'The current sellable batch state. Different states can carry different value.',
         sortable: true,
         className: 'w-[10%] min-w-[95px] text-right',
         render: () => (
@@ -543,7 +522,7 @@ const SellGrapesModal: React.FC<SellGrapesModalProps> = ({ isOpen, onClose, batc
       },
       {
         key: 'market',
-        header: columnHeader('Market', 'The current economy and weather context for this buyer.'),
+        header: 'Market', description: 'The current economy and weather context for this buyer.',
         sortable: true,
         className: 'w-[14%] min-w-[135px] text-right',
         render: (buyer) => {
@@ -563,7 +542,8 @@ const SellGrapesModal: React.FC<SellGrapesModalProps> = ({ isOpen, onClose, batc
       },
       {
         key: 'price',
-        header: columnHeader('Price per kg', 'The final sell price per kilogram for this buyer and batch state.'),
+        mobileSummary: true,
+        header: 'Price per kg', description: 'The final sell price per kilogram for this buyer and batch state.',
         sortable: true,
         className: 'w-[11%] min-w-[105px] text-right text-amber-300',
         render: (buyer) => {
@@ -573,7 +553,8 @@ const SellGrapesModal: React.FC<SellGrapesModalProps> = ({ isOpen, onClose, batc
       },
       {
         key: 'caps',
-        header: columnHeader('Caps', 'Seasonal capacity and yearly relationship growth cap.'),
+        mobileSummary: true,
+        header: 'Caps', description: 'Seasonal capacity and yearly relationship growth cap.',
         sortable: true,
         className: 'w-[14%] min-w-[150px] text-right',
         render: (buyer) => {
@@ -594,63 +575,50 @@ const SellGrapesModal: React.FC<SellGrapesModalProps> = ({ isOpen, onClose, batc
       },
       {
         key: 'quantity',
-        header: columnHeader('Quantity', 'Choose how much of the batch to sell to this buyer.'),
+        mobileSummary: 'full',
+        header: 'Quantity', description: 'Choose how much of the batch to sell to this buyer.',
         sortable: true,
         className: 'w-[20%] min-w-[160px] text-right',
         render: (buyer) => {
-          const buyerQuantity = getSalePercentageForBuyer(buyer);
-          const buyerMaxSelectableKg = buyer.id === 'bulk_buyer'
-            ? batch.quantity
-            : Math.max(0, Math.min(batch.quantity, buyer.remainingSeasonLimitKg ?? batch.quantity));
-          const buyerMaxSelectablePercent = Math.max(1, Math.min(100, Math.floor((buyerMaxSelectableKg / batch.quantity) * 100)));
+          const { maxKg, maxPercent, percent, quantityKg } = getSaleSelection(buyer);
+          if (maxKg <= 0) return <span className="text-xs text-amber-300">No remaining capacity</span>;
+          const choosePercentage = (value: number) => {
+            setSelectedBuyerId(buyer.id);
+            setSalePercentageByBuyerId((current) => ({ ...current, [buyer.id]: value }));
+          };
 
           return (
             <div className="space-y-1" onClick={(event) => event.stopPropagation()}>
-              <Slider
+              {maxPercent > 1 && <Slider
                 aria-label={`Percentage of grapes to sell to ${buyer.name}`}
-                value={[Math.min(buyerQuantity, buyerMaxSelectablePercent)]}
-                onValueChange={([value]) => {
-                  const safePercent = Math.max(1, Math.min(Math.round(value ?? 100), buyerMaxSelectablePercent));
-                  setSalePercentageByBuyerId((current) => ({
-                    ...current,
-                    [buyer.id]: safePercent,
-                  }));
-                }}
+                value={[percent]}
+                onValueChange={([value]) => choosePercentage(value)}
                 min={1}
-                max={buyerMaxSelectablePercent}
+                max={maxPercent}
                 step={1}
                 className="py-1"
-                disabled={buyerMaxSelectableKg <= 0}
+                disabled={isSelling}
+              />}
+              <MarketQuantityInput
+                label={`Sale percentage for ${buyer.name}`} value={percent} max={maxPercent}
+                disabled={isSelling} onChange={choosePercentage}
               />
-              <label className="block text-xs text-gray-400">
-                Sale percentage
-                <input type="number" inputMode="numeric" key={buyerQuantity} defaultValue={Math.min(buyerQuantity, buyerMaxSelectablePercent)}
-                  min={1} max={buyerMaxSelectablePercent} step={1} disabled={buyerMaxSelectableKg <= 0}
-                  onKeyDown={(event) => { if (event.key === 'Enter') event.currentTarget.blur(); }}
-                  onBlur={(event) => {
-                    const value = event.currentTarget.valueAsNumber;
-                    const safePercent = Number.isFinite(value) ? Math.max(1, Math.min(Math.round(value), buyerMaxSelectablePercent)) : Math.min(buyerQuantity, buyerMaxSelectablePercent);
-                    event.currentTarget.value = String(safePercent);
-                    setSalePercentageByBuyerId((current) => ({ ...current, [buyer.id]: safePercent }));
-                  }}
-                  className="mt-1 min-h-11 w-full rounded border border-gray-600 bg-gray-900 px-2 py-2 text-base text-white" />
-              </label>
               <div className="flex justify-between text-[11px] text-gray-400">
-                <span>{Math.max(1, Math.min(buyerQuantity, buyerMaxSelectablePercent))}%</span>
-                <span className="text-white">{Math.max(1, Math.min(buyerMaxSelectableKg, Math.round((batch.quantity * buyerQuantity) / 100))).toLocaleString()} kg</span>
+                <span>{percent}%</span>
+                <span className="text-white">{quantityKg.toLocaleString()} kg{maxKg < batch.quantity && quantityKg === maxKg ? ' (cap)' : ''}</span>
               </div>
             </div>
           );
         },
       },
     ];
-  }, [batch, buyerLoyaltyById, companyValue, getBuyerPayoutPerKg, getBuyerTrustLevel, getSalePercentageForBuyer, qualityPercent]);
+  }, [batch, buyerLoyaltyById, companyValue, getBuyerPayoutPerKg, getBuyerTrustLevel, getSaleSelection, isSelling, qualityPercent]);
 
   if (!batch) return null;
 
   return (
     <Dialog open={isOpen} onOpenChange={open => { if (!open) onClose(); }}>
-      <DialogContent className="w-[calc(100vw-1rem)] max-w-[96rem] max-h-[calc(100dvh-1rem)] p-3 sm:p-6 overflow-y-auto scrollbar-styled bg-gray-900 border border-gray-700 text-white">
+      <DialogContent className="w-[calc(100vw-1rem)] md:w-[98vw] max-w-[96rem] max-h-[calc(100dvh-1rem)] md:max-h-[90vh] p-3 sm:p-6 overflow-y-auto scrollbar-styled bg-gray-900 border border-gray-700 text-white">
         <DialogHeader>
           <DialogTitle className="text-amber-400 text-lg">Sell Grapes</DialogTitle>
           <DialogDescription className="sr-only">
@@ -763,7 +731,8 @@ const SellGrapesModal: React.FC<SellGrapesModalProps> = ({ isOpen, onClose, batc
             <p className="text-sm font-semibold text-white">Offers</p>
             <div className="flex flex-wrap items-center gap-2">
               <select
-                className="min-h-11 max-w-full rounded border border-gray-600 bg-gray-800 px-2 py-1 text-sm text-white"
+                aria-label="Filter buyers by favorite grape"
+                className="max-lg:min-h-11 max-w-full rounded border border-gray-600 bg-gray-800 px-2 py-1 text-sm text-white lg:text-xs"
                 value={grapeFilter}
                 onChange={(event) => setGrapeFilter(event.target.value)}
               >
@@ -792,9 +761,9 @@ const SellGrapesModal: React.FC<SellGrapesModalProps> = ({ isOpen, onClose, batc
           </div>
         </div>
 
-        {exceedsBuyerCap && selectedBuyer?.remainingSeasonLimitKg !== undefined && (
+        {selectedBuyer && selectedQuantityKg <= 0 && (
           <div className="rounded border border-red-800 bg-red-950/30 p-2 text-xs text-red-300">
-            Selected amount ({selectedQuantityKg.toLocaleString()} kg) exceeds this buyer's remaining seasonal capacity ({selectedBuyer.remainingSeasonLimitKg.toLocaleString()} kg).
+            {selectedBuyer.name} has no remaining capacity. Select another buyer.
           </div>
         )}
 
@@ -809,8 +778,8 @@ const SellGrapesModal: React.FC<SellGrapesModalProps> = ({ isOpen, onClose, batc
           </Button>
           <Button
             onClick={handleSell}
-            disabled={isSelling || !selectedBuyer || (!isBulkSettlement && !pricing) || exceedsBuyerCap || selectedQuantityKg <= 0}
-            className="min-h-11 h-auto whitespace-normal bg-amber-600 hover:bg-amber-500 text-white"
+            disabled={isSelling || !selectedBuyer || (!isBulkSettlement && !pricing) || selectedQuantityKg <= 0}
+            className="max-lg:min-h-11 max-lg:h-auto whitespace-normal bg-amber-600 hover:bg-amber-500 text-white"
           >
             {isSelling ? 'Selling…' : isBulkSettlement
               ? `Settle for ${formatNumber(globalListingPayout, { currency: true, decimals: 0 })} and list globally`

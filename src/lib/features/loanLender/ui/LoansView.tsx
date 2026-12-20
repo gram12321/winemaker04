@@ -262,7 +262,7 @@ export function LoansView() {
                               onClick={() => handleExtraPayment(loan.id)}
                               size="sm"
                               variant="outline"
-                              className="min-h-11 h-auto whitespace-normal text-blue-600 border-blue-600 hover:bg-blue-50"
+                              className="max-lg:min-h-11 max-lg:h-auto whitespace-normal text-blue-600 border-blue-600 hover:bg-blue-50"
                             >
                               Make Extra Payment
                             </Button>
@@ -285,7 +285,7 @@ export function LoansView() {
                               onClick={() => handleRepayLoan(loan.id)}
                               size="sm"
                               variant="outline"
-                              className="min-h-11 h-auto whitespace-normal text-green-600 border-green-600 hover:bg-green-50"
+                              className="max-lg:min-h-11 max-lg:h-auto whitespace-normal text-green-600 border-green-600 hover:bg-green-50"
                             >
                               Repay in Full
                             </Button>
@@ -322,7 +322,7 @@ export function LoansView() {
               </p>
               <Button
                 onClick={handleSearchModalOpen}
-                className="bg-blue-600 hover:bg-blue-700 min-h-11 h-auto whitespace-normal text-white px-3 sm:px-8 py-3 text-base sm:text-lg"
+                className="bg-blue-600 hover:bg-blue-700 max-lg:min-h-11 max-lg:h-auto whitespace-normal text-white px-3 sm:px-8 py-3 text-base sm:text-lg"
               >
                 🔍 Search for Loan Offers
               </Button>
@@ -393,26 +393,26 @@ export function LoansView() {
 
                                     {/* Credit Requirements */}
                                     <div className="space-y-2 text-sm">
-                                      <div className="flex flex-wrap justify-between gap-x-3 gap-y-1">
+                                      <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 lg:flex-nowrap lg:gap-0">
                                         <span className="text-gray-600">Base Required:</span>
                                         <span className="font-medium">≥{formatPercent(lender.availability.baseRequirement / 100)}</span>
                                       </div>
 
-                                      <div className="flex flex-wrap justify-between gap-x-3 gap-y-1">
+                                      <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 lg:flex-nowrap lg:gap-0">
                                         <span className="text-gray-600">Prestige Bonus:</span>
                                         <span className="font-medium text-green-600">
                                           +{formatPercent(lender.availability.prestigeBonus / 100)}
                                         </span>
                                       </div>
 
-                                      <div className="flex flex-wrap justify-between gap-x-3 gap-y-1">
+                                      <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 lg:flex-nowrap lg:gap-0">
                                         <span className="text-gray-600">Adjusted Required:</span>
                                         <span className="font-medium">
                                           ≥{formatPercent(lender.availability.adjustedRequirement / 100)}
                                         </span>
                                       </div>
 
-                                      <div className="flex flex-wrap justify-between gap-x-3 gap-y-1">
+                                      <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 lg:flex-nowrap lg:gap-0">
                                         <span className="text-gray-600">Your Credit:</span>
                                         <span className="font-medium text-blue-600">
                                           {formatPercent(comprehensiveCreditRating)}

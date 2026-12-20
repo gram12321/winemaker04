@@ -55,11 +55,11 @@ export function LeaderboardsPage({ currentCompanyId, onBack }: LeaderboardPageIn
   const getRankIcon = useCallback((index: number) => {
     switch (index) {
       case 0:
-        return <Trophy className="h-5 w-5 text-yellow-500" />;
+        return <Trophy role="img" aria-label="Rank 1" className="h-5 w-5 text-yellow-500" />;
       case 1:
-        return <Medal className="h-5 w-5 text-gray-400" />;
+        return <Medal role="img" aria-label="Rank 2" className="h-5 w-5 text-gray-400" />;
       case 2:
-        return <Award className="h-5 w-5 text-amber-600" />;
+        return <Award role="img" aria-label="Rank 3" className="h-5 w-5 text-amber-600" />;
       default:
         return <span className="w-5 text-center text-sm font-medium">{index + 1}</span>;
     }
@@ -129,6 +129,8 @@ export function LeaderboardsPage({ currentCompanyId, onBack }: LeaderboardPageIn
 
   const renderHighscoreTable = useCallback((scoreType: LeaderboardKind) => {
     const scores = highscores[scoreType];
+    const showVineyard = scoreType !== 'company_value' && scoreType !== 'company_value_per_week';
+    const showVintage = showVineyard && scoreType !== 'most_productive_vineyard';
     
     if (isLoading) {
       return (
@@ -177,14 +179,8 @@ export function LeaderboardsPage({ currentCompanyId, onBack }: LeaderboardPageIn
               <TableRow>
                 <TableHead className="w-[60px]">Rank</TableHead>
                 <TableHead>Company Name</TableHead>
-                {(scoreType.includes('wine') || scoreType.includes('vintage') || scoreType.includes('vineyard')) ? (
-                  <>
-                    <TableHead>Vineyard</TableHead>
-                    {scoreType !== 'most_productive_vineyard' && (
-                      <TableHead>Vintage</TableHead>
-                    )}
-                  </>
-                ) : null}
+                {showVineyard && <TableHead>Vineyard</TableHead>}
+                {showVintage && <TableHead>Vintage</TableHead>}
                 <TableHead className="text-right">{getColumnTitle(scoreType)}</TableHead>
                 <TableHead className="text-right">Game Date</TableHead>
                 <TableHead className="text-right">Achieved</TableHead>
@@ -207,16 +203,12 @@ export function LeaderboardsPage({ currentCompanyId, onBack }: LeaderboardPageIn
                       )}
                     </div>
                   </TableCell>
-                  {scoreType.includes('wine') || scoreType.includes('vintage') || scoreType.includes('vineyard') ? (
-                    <>
-                      <TableCell className="text-sm">
-                        {score.vineyardName || 'N/A'}
-                      </TableCell>
-                      <TableCell className="text-sm">
-                        {score.wineVintage ? `${score.wineVintage} ${score.grapeVariety || ''}` : 'N/A'}
-                      </TableCell>
-                    </>
-                  ) : null}
+                  {showVineyard && <TableCell className="text-sm">{score.vineyardName || 'N/A'}</TableCell>}
+                  {showVintage && (
+                    <TableCell className="text-sm">
+                      {score.wineVintage ? `${score.wineVintage} ${score.grapeVariety || ''}` : 'N/A'}
+                    </TableCell>
+                  )}
                   <TableCell className="text-right">
                     <div className="flex flex-col items-end gap-1">
                       <span className={`font-mono font-semibold ${getScoreColorClass(scoreType, score.value, index, scores.length)}`}>
@@ -261,7 +253,7 @@ export function LeaderboardsPage({ currentCompanyId, onBack }: LeaderboardPageIn
                     <div className="flex shrink-0 items-center justify-center w-12 h-12">
                       {getRankIcon(index)}
                     </div>
-                    <div>
+                    <div className="min-w-0">
                       <div className="break-words font-medium text-base">{score.companyName}</div>
                       {currentCompanyId === score.companyId && (
                         <Badge variant="outline" className="text-xs mt-1">Your Company</Badge>
@@ -270,25 +262,25 @@ export function LeaderboardsPage({ currentCompanyId, onBack }: LeaderboardPageIn
                   </div>
                 </div>
 
-                {(scoreType.includes('wine') || scoreType.includes('vintage') || scoreType.includes('vineyard')) && (
-                  <div className="grid grid-cols-2 gap-3 mb-3 pb-3 border-b">
-                    {score.vineyardName && (
-                      <div>
-                        <div className="text-xs text-gray-500">Vineyard</div>
-                        <div className="text-sm font-medium">{score.vineyardName}</div>
-                      </div>
-                    )}
-                    {score.wineVintage && scoreType !== 'most_productive_vineyard' && (
+                {showVineyard && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3 pb-3 border-b">
+                    <div>
+                      <div className="text-xs text-gray-500">Vineyard</div>
+                      <div className="text-sm font-medium">{score.vineyardName || 'N/A'}</div>
+                    </div>
+                    {showVintage && (
                       <div>
                         <div className="text-xs text-gray-500">Vintage</div>
-                        <div className="text-sm font-medium">{score.wineVintage} {score.grapeVariety || ''}</div>
+                        <div className="text-sm font-medium">
+                          {score.wineVintage ? `${score.wineVintage} ${score.grapeVariety || ''}` : 'N/A'}
+                        </div>
                       </div>
                     )}
                   </div>
                 )}
 
                 <div className="space-y-2">
-                  <div className="flex flex-wrap justify-between items-center gap-2">
+                  <div className="flex flex-wrap justify-between items-center gap-2 lg:flex-nowrap lg:gap-0">
                     <span className="text-sm text-gray-600">{getColumnTitle(scoreType)}:</span>
                     <div className="flex flex-col items-end gap-1">
                       <span className={`text-lg font-bold ${getScoreColorClass(scoreType, score.value, index, scores.length)}`}>
@@ -308,11 +300,11 @@ export function LeaderboardsPage({ currentCompanyId, onBack }: LeaderboardPageIn
                       )}
                     </div>
                   </div>
-                  <div className="flex flex-wrap justify-between gap-2 text-sm">
+                  <div className="flex flex-wrap justify-between gap-2 text-sm lg:flex-nowrap lg:gap-0">
                     <span className="text-gray-600">Game Date:</span>
                     <span className="text-gray-900">{formatGameDate(score)}</span>
                   </div>
-                  <div className="flex flex-wrap justify-between gap-2 text-sm">
+                  <div className="flex flex-wrap justify-between gap-2 text-sm lg:flex-nowrap lg:gap-0">
                     <span className="text-gray-600">Achieved:</span>
                     <span className="text-gray-900">{score.achievedAt.toLocaleDateString()}</span>
                   </div>
@@ -329,17 +321,17 @@ export function LeaderboardsPage({ currentCompanyId, onBack }: LeaderboardPageIn
     <div className="min-w-0 min-h-screen bg-background p-2 sm:p-4 break-words">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
-        <div className="flex flex-col items-start justify-between gap-3 mb-6 sm:flex-row sm:items-center">
-          <div>
+        <div className="flex flex-col items-start justify-between gap-3 mb-6 sm:flex-row sm:items-center sm:gap-0">
+          <div className="min-w-0 max-w-full [overflow-wrap:anywhere]">
             <h1 className="text-2xl sm:text-3xl font-bold flex items-center gap-3">
               <Trophy className="h-8 w-8 text-yellow-500" />
-              Global Leaderboards
+              <span className="min-w-0">Global Leaderboards</span>
             </h1>
             <p className="text-muted-foreground mt-1">
               Top performing wine companies from around the world
             </p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex max-w-full flex-wrap gap-2 sm:shrink-0 max-lg:[&>button]:min-h-11">
             {onBack && (
               <Button variant="outline" onClick={onBack}>
                 Back
@@ -375,7 +367,7 @@ export function LeaderboardsPage({ currentCompanyId, onBack }: LeaderboardPageIn
                     <TabsTrigger
                       key={scoreType}
                       value={scoreType}
-                      className="min-h-11 h-auto flex items-center gap-2 px-3 py-2 text-xs sm:text-sm whitespace-normal text-left"
+                      className="max-lg:min-h-11 max-lg:h-auto flex items-center gap-2 px-3 py-2 text-xs sm:text-sm whitespace-normal lg:whitespace-nowrap text-left"
                     >
                       <span>{getTabIcon(scoreType)}</span>
                       <span className="min-w-0">{LEADERBOARD_DEFINITIONS[scoreType].tabTitle}</span>

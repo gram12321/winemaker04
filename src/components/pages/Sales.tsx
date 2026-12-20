@@ -88,7 +88,7 @@ const Sales: React.FC<SalesProps> = ({ onNavigateToWinepedia }) => {
       <div className="flex flex-wrap gap-1 text-xs">
         <button 
           onClick={() => setActiveTab('cellar')}
-          className={`min-h-11 px-3 py-1.5 rounded ${
+          className={`max-lg:min-h-11 px-3 py-1.5 rounded ${
             activeTab === 'cellar' 
               ? 'bg-amber-600 text-white' 
               : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
@@ -98,7 +98,7 @@ const Sales: React.FC<SalesProps> = ({ onNavigateToWinepedia }) => {
         </button>
         <button 
           onClick={() => setActiveTab('orders')}
-          className={`min-h-11 px-3 py-1.5 rounded ${
+          className={`max-lg:min-h-11 px-3 py-1.5 rounded ${
             activeTab === 'orders' 
               ? 'bg-amber-600 text-white' 
               : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
@@ -108,7 +108,7 @@ const Sales: React.FC<SalesProps> = ({ onNavigateToWinepedia }) => {
         </button>
         <button 
           onClick={() => setActiveTab('contracts')}
-          className={`min-h-11 px-3 py-1.5 rounded ${
+          className={`max-lg:min-h-11 px-3 py-1.5 rounded ${
             activeTab === 'contracts' 
               ? 'bg-amber-600 text-white' 
               : 'bg-gray-200 text-gray-700 hover:bg-gray-300'

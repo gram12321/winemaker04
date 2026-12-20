@@ -18,7 +18,7 @@ export function WeatherTab() {
   }));
 
   return (
-    <div className="space-y-5 text-sm">
+    <div className="space-y-5 text-sm lg:space-y-4">
       <section className="rounded border border-sky-800/40 bg-sky-950/20 p-3">
         <p className="font-medium">Weather reference</p>
         <p className="mt-1">Current: <strong>{getWeatherIcon(weather.state)} {weather.state} ({weather.intensity})</strong></p>

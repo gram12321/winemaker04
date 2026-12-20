@@ -80,9 +80,10 @@ export const ActivityCard: React.FC<ActivityCardProps> = memo(({
       title={isMinimized ? 'Click to expand' : 'Click to minimize'}
     >
       {/* Drag handle - positioned absolutely in top-left corner */}
-      <div 
+      {dragListeners && <div
         className="absolute top-2 left-2 cursor-grab active:cursor-grabbing p-1 hover:bg-gray-700 rounded z-10"
         title="Drag to reorder"
+        aria-label={`Reorder ${activity.title}`}
         {...dragAttributes}
         {...dragListeners}
       >
@@ -97,7 +98,7 @@ export const ActivityCard: React.FC<ActivityCardProps> = memo(({
           <circle cx="6" cy="10" r="1"/>
           <circle cx="10" cy="10" r="1"/>
         </svg>
-      </div>
+      </div>}
 
       {/* Pause button - shown when active */}
       {!isPaused && onPause && (
@@ -109,7 +110,8 @@ export const ActivityCard: React.FC<ActivityCardProps> = memo(({
             e.stopPropagation();
             onPause();
           }}
-          className="absolute top-2 right-9 text-yellow-400 hover:text-yellow-300 hover:bg-yellow-900/20 z-10 h-6 w-6 p-0"
+          className="absolute top-1 right-14 text-yellow-400 hover:text-yellow-300 hover:bg-yellow-900/20 z-10 size-11 lg:top-2 lg:right-9 lg:size-6 p-0"
+          aria-label="Pause activity"
           title="Pause activity"
         >
           <Pause className="h-3 w-3" />
@@ -126,7 +128,8 @@ export const ActivityCard: React.FC<ActivityCardProps> = memo(({
             e.stopPropagation();
             onResume();
           }}
-          className="absolute top-2 right-9 text-green-400 hover:text-green-300 hover:bg-green-900/20 z-10 h-6 w-6 p-0"
+          className="absolute top-1 right-14 text-green-400 hover:text-green-300 hover:bg-green-900/20 z-10 size-11 lg:top-2 lg:right-9 lg:size-6 p-0"
+          aria-label="Resume activity"
           title="Resume activity"
         >
           <Play className="h-3 w-3" />
@@ -143,7 +146,8 @@ export const ActivityCard: React.FC<ActivityCardProps> = memo(({
             e.stopPropagation();
             onCancel();
           }}
-          className="absolute top-2 right-2 text-red-400 hover:text-red-300 hover:bg-red-900/20 z-10 h-6 w-6 p-0"
+          className="absolute top-1 right-2 text-red-400 hover:text-red-300 hover:bg-red-900/20 z-10 size-11 lg:top-2 lg:size-6 p-0"
+          aria-label="Cancel activity"
           title="Cancel activity"
         >
           ✕
@@ -151,7 +155,10 @@ export const ActivityCard: React.FC<ActivityCardProps> = memo(({
       )}
 
       {/* Content */}
-      <div className="p-4 pt-8">
+      <div className="p-4 pt-12 lg:pt-8">
+        <button type="button" aria-expanded={!isMinimized} className="sr-only focus:not-sr-only focus:text-white">
+          {isMinimized ? 'Expand' : 'Collapse'} {activity.title}
+        </button>
 
         {isMinimized ? (
           /* Minimized view - compact display */
@@ -215,13 +222,16 @@ export const ActivityCard: React.FC<ActivityCardProps> = memo(({
                   e.stopPropagation();
                   setShowStaffModal(true);
                 }}
-                className="text-xs h-6 px-2 text-blue-400 hover:text-blue-300 hover:bg-blue-900/20"
+                className="text-xs h-11 lg:h-6 px-2 text-blue-400 hover:text-blue-300 hover:bg-blue-900/20"
                 title={defaultTeam ? `Assign staff to this activity\n\n${defaultTeam.icon} Auto-assigns: ${defaultTeam.name} (${teamMemberCount} ${teamMemberCount === 1 ? 'member' : 'members'})` : 'Assign staff to this activity'}
               >
                 Assign
               </Button>
             </div>
 
+            {defaultTeam && <p className="mb-2 text-xs text-gray-300 lg:hidden">
+              {defaultTeam.icon} Auto-assigns: {defaultTeam.name} ({teamMemberCount} {teamMemberCount === 1 ? 'member' : 'members'})
+            </p>}
             {/* Progress bar */}
             <div className="mb-2">
               <Progress value={progress} className="h-2" />

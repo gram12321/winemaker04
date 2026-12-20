@@ -120,14 +120,14 @@ const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate, onTimeAdvance,
               </button>
             </div>
 
-            <div className="flex w-full min-w-0 flex-wrap items-center justify-center gap-1 sm:w-auto sm:flex-nowrap sm:gap-2">
+            <div className="flex w-full min-w-0 flex-wrap items-center justify-center gap-1 sm:w-auto lg:flex-nowrap lg:gap-2">
             {/* Time display - responsive */}
-            <div className="flex items-center space-x-2 mr-2">
-              <CalendarDays className="h-3.5 w-3.5" />
+            <div className="flex items-center gap-1 lg:mr-2 lg:gap-2">
+              <CalendarDays className="hidden size-3.5 sm:block" />
               <span className="text-[10px] font-medium whitespace-nowrap hidden sm:block">
                 {formatGameDate(gameState.week, gameState.season, gameState.currentYear)}
               </span>
-              <span className="text-[10px] font-medium whitespace-nowrap sm:hidden">
+              <span className="text-xs font-medium whitespace-nowrap sm:hidden">
                 W{gameState.week}
               </span>
             </div>
@@ -138,7 +138,7 @@ const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate, onTimeAdvance,
               variant="secondary" 
               size="sm"
               disabled={isAdvancingTime}
-              className="bg-red-600 hover:bg-red-700 text-white border-red-500 text-xs hidden sm:flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="max-lg:min-h-11 bg-red-600 hover:bg-red-700 text-white border-red-500 text-xs hidden sm:flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isAdvancingTime ? 'Processing...' : 'Increment Week'}
             </Button>
@@ -150,9 +150,9 @@ const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate, onTimeAdvance,
               aria-label={isAdvancingTime ? 'Advancing week' : 'Advance one week'}
               title={isAdvancingTime ? 'Advancing week' : 'Advance one week'}
               disabled={isAdvancingTime}
-              className="sm:hidden min-h-10 min-w-10 text-white hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="sm:hidden min-h-11 min-w-11 gap-1 text-white hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <CalendarDays className="h-4 w-4" />
+              <CalendarDays className="h-4 w-4" /><span className="text-xs">+1</span>
             </Button>
             
             {/* Money display - responsive */}
@@ -161,7 +161,7 @@ const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate, onTimeAdvance,
               role="button"
               tabIndex={0}
               aria-label={`Open finance, cash ${formatNumber(gameState.money || 0, { currency: true })}`}
-              className="bg-red-700 text-white border-red-500 px-2 py-0.5 items-center cursor-pointer hover:bg-red-600 transition-colors hidden sm:flex"
+              className="max-lg:min-h-9 bg-red-700 text-white border-red-500 px-2 py-0.5 items-center cursor-pointer hover:bg-red-600 transition-colors hidden sm:flex"
               onClick={() => handleNavigation('finance')}
               onKeyDown={(event) => {
                 if (event.key === 'Enter' || event.key === ' ') {
@@ -179,7 +179,7 @@ const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate, onTimeAdvance,
               role="button"
               tabIndex={0}
               aria-label={`Open finance, cash ${formatNumber(gameState.money || 0, { currency: true })}`}
-              className="bg-red-700 text-white border-red-500 px-1.5 py-0.5 flex items-center cursor-pointer hover:bg-red-600 transition-colors sm:hidden"
+              className="max-lg:min-h-9 bg-red-700 text-white border-red-500 px-1.5 py-0.5 flex items-center cursor-pointer hover:bg-red-600 transition-colors sm:hidden"
               onClick={() => handleNavigation('finance')}
               onKeyDown={(event) => {
                 if (event.key === 'Enter' || event.key === ' ') {
@@ -198,7 +198,7 @@ const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate, onTimeAdvance,
               role="button"
               tabIndex={0}
               aria-label={`Open prestige breakdown, ${formatNumber(currentPrestige, { decimals: 1 })}`}
-              className="bg-red-700 text-white border-red-500 px-2 py-0.5 items-center cursor-pointer hover:bg-red-600 transition-colors hidden sm:flex"
+              className="max-lg:min-h-9 bg-red-700 text-white border-red-500 px-2 py-0.5 items-center cursor-pointer hover:bg-red-600 transition-colors hidden sm:flex"
               onClick={handlePrestigeClick}
               onKeyDown={(event) => {
                 if (event.key === 'Enter' || event.key === ' ') {
@@ -215,7 +215,7 @@ const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate, onTimeAdvance,
               role="button"
               tabIndex={0}
               aria-label={`Open prestige breakdown, ${formatNumber(currentPrestige, { decimals: 1 })}`}
-              className="bg-red-700 text-white border-red-500 px-1.5 py-0.5 flex items-center cursor-pointer hover:bg-red-600 transition-colors sm:hidden"
+              className="max-lg:min-h-9 bg-red-700 text-white border-red-500 px-1.5 py-0.5 flex items-center cursor-pointer hover:bg-red-600 transition-colors sm:hidden"
               onClick={handlePrestigeClick}
               onKeyDown={(event) => {
                 if (event.key === 'Enter' || event.key === ' ') {
@@ -227,8 +227,8 @@ const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate, onTimeAdvance,
               <span className="font-medium text-xs">⭐ {formatNumber(currentPrestige, { compact: true, decimals: 1 })}</span>
             </Badge>
 
-            {/* Economy Phase display - responsive with tooltip */}
             <UnifiedTooltip
+              title="Economy Effects"
               content={
                 <div className="space-y-1">
                   <p className="font-semibold">Economy Effects</p>
@@ -236,56 +236,23 @@ const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate, onTimeAdvance,
                 </div>
               }
               side="bottom"
-              variant="panel"
-              density="compact"
-              className="max-w-sm"
-              showMobileHint={false}
             >
-              <Badge 
-                variant="outline" 
-                role="button"
-                tabIndex={0}
+              <button
+                type="button"
                 aria-label={`Open economy details, ${gameState.economyPhase || 'Stable'}`}
-                className={`px-2 py-0.5 items-center cursor-pointer transition-colors hidden sm:flex ${getEconomyPhaseColorClass(gameState.economyPhase || 'Stable')}`}
-                onClick={(e) => {
-                  e.stopPropagation();
+                className={`flex items-center rounded-md border px-2 py-0.5 text-xs font-medium transition-colors max-lg:min-h-9 ${getEconomyPhaseColorClass(gameState.economyPhase || 'Stable')}`}
+                onClick={() => {
                   try { localStorage.setItem('winepedia_view', 'economy'); } catch {}
                   handleNavigation('winepedia');
-                }}
-                onKeyDown={(event) => {
-                  if (event.key === 'Enter' || event.key === ' ') {
-                    event.preventDefault();
-                    try { localStorage.setItem('winepedia_view', 'economy'); } catch {}
-                    handleNavigation('winepedia');
-                  }
                 }}
               >
-                <span className="w-2 h-2 rounded-full bg-green-400 mr-1.5"></span>
-                <span className="font-medium">{gameState.economyPhase || 'Stable'}</span>
-              </Badge>
+                <span className="mr-1.5 hidden size-2 rounded-full bg-green-400 sm:block" />
+                {gameState.economyPhase || 'Stable'}
+              </button>
             </UnifiedTooltip>
-            
-            <Badge 
-              variant="outline" 
-              role="button"
-              tabIndex={0}
-              aria-label={`Open economy details, ${gameState.economyPhase || 'Stable'}`}
-              className={`px-1.5 py-0.5 flex items-center cursor-pointer transition-colors sm:hidden ${getEconomyPhaseColorClass(gameState.economyPhase || 'Stable')}`}
-              onClick={() => {
-                try { localStorage.setItem('winepedia_view', 'economy'); } catch {}
-                handleNavigation('winepedia');
-              }}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter' || event.key === ' ') {
-                  event.preventDefault();
-                  try { localStorage.setItem('winepedia_view', 'economy'); } catch {}
-                  handleNavigation('winepedia');
-                }
-              }}>
-              <span className="font-medium text-xs">{gameState.economyPhase}</span>
-            </Badge>
 
             <UnifiedTooltip
+              title="Weather Outlook"
               content={
                 <div className="space-y-1">
                   <p className="font-semibold">Weather Outlook</p>
@@ -294,101 +261,49 @@ const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate, onTimeAdvance,
                 </div>
               }
               side="bottom"
-              variant="panel"
-              density="compact"
-              className="max-w-sm"
-              showMobileHint={false}
             >
-              <Badge
-                variant="outline"
-                role="button"
-                tabIndex={0}
+              <button
+                type="button"
                 aria-label={`Open Weather Center, ${weather.state}`}
-                className="px-2 py-0.5 hidden sm:flex items-center cursor-pointer bg-red-700 text-white border-red-500 hover:bg-red-600"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleNavigation('weather-center');
-                }}
-                onKeyDown={(event) => {
-                  if (event.key === 'Enter' || event.key === ' ') {
-                    event.preventDefault();
-                    handleNavigation('weather-center');
-                  }
-                }}
+                className="flex items-center rounded-md border border-red-500 bg-red-700 px-2 py-0.5 text-xs font-medium text-white hover:bg-red-600 max-lg:min-h-9"
+                onClick={() => handleNavigation('weather-center')}
               >
                 <span className="mr-1.5">{getWeatherIcon(weather.state)}</span>
-                <span className="font-medium">{weather.state}</span>
-              </Badge>
+                {weather.state}
+              </button>
             </UnifiedTooltip>
 
-            <Badge
-              variant="outline"
-              role="button"
-              tabIndex={0}
-              aria-label={`Open Weather Center, ${weather.state}`}
-              className="px-1.5 py-0.5 sm:hidden flex items-center cursor-pointer bg-red-700 text-white border-red-500 hover:bg-red-600"
-              onClick={() => {
-                handleNavigation('weather-center');
-              }}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter' || event.key === ' ') {
-                  event.preventDefault();
-                  handleNavigation('weather-center');
-                }
-              }}
-            >
-              <span className="mr-1">{getWeatherIcon(weather.state)}</span>
-              <span className="font-medium text-xs">{weather.state}</span>
-            </Badge>
-            
-            {/* Console button - responsive */}
-            <Button 
-              variant="ghost" 
+            <Button
+              variant="ghost"
               size="icon"
               aria-label={`Open notifications${consoleHook.unreadCount > 0 ? `, ${consoleHook.unreadCount} unread` : ''}`}
-              onClick={() => consoleHook.openHistory()}
-              className="rounded-full h-10 w-10 items-center justify-center text-white hover:bg-red-700 relative hidden sm:flex"
+              onClick={consoleHook.openHistory}
+              className="relative size-11 rounded-full text-white hover:bg-red-700 lg:size-8"
             >
               <MessageSquareText className="h-4 w-4" />
               {consoleHook.unreadCount > 0 && (
-                <span className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 text-white rounded-full text-[10px] flex items-center justify-center">
+                <span className="absolute right-0 top-0 flex size-4 items-center justify-center rounded-full bg-red-500 text-[10px] lg:-right-1 lg:-top-1">
                   {Math.min(consoleHook.unreadCount, 99)}
                 </span>
               )}
             </Button>
 
-            {/* Console button - mobile */}
-            <Button 
-              variant="ghost" 
-              size="icon"
-              aria-label={`Open notifications${consoleHook.unreadCount > 0 ? `, ${consoleHook.unreadCount} unread` : ''}`}
-              onClick={() => consoleHook.openHistory()}
-              className="rounded-full h-10 w-10 flex items-center justify-center text-white hover:bg-red-700 relative sm:hidden"
-            >
-              <MessageSquareText className="h-4 w-4" />
-              {consoleHook.unreadCount > 0 && (
-                <span className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 text-white rounded-full text-[10px] flex items-center justify-center">
-                  {Math.min(consoleHook.unreadCount, 99)}
-                </span>
-              )}
-            </Button>
-            
-            {/* Mobile menu button */}
             <Button
               variant="ghost"
               size="icon"
               aria-label="Open navigation menu"
               aria-expanded={mobileMenuOpen}
-              className="lg:hidden text-white hover:bg-red-700"
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              aria-controls={mobileMenuOpen ? 'game-mobile-navigation' : undefined}
+              className="size-11 text-white hover:bg-red-700 lg:hidden"
+              onClick={() => setMobileMenuOpen(true)}
             >
               <MenuIcon className="h-6 w-6" />
             </Button>
-            
+
             {/* Desktop user menu */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="items-center space-x-2 p-1 rounded-full h-8 w-8 text-white hover:bg-red-700 hidden lg:flex">
+                <Button variant="ghost" aria-label="Open account menu" className="items-center space-x-2 p-1 rounded-full h-8 w-8 text-white hover:bg-red-700 hidden lg:flex">
                   <Avatar>
                     <AvatarImage src="/assets/icon/winery-icon.png" alt="Winery" />
                     <AvatarFallback className="bg-red-600 text-white">
@@ -463,9 +378,9 @@ const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate, onTimeAdvance,
               <Button
                 key={item.id}
                 onClick={() => handleNavigation(item.id)}
-              variant={isCurrentNavItem(item.id) ? "secondary" : "ghost"}
+                variant={isCurrentNavItem(item.id) ? "secondary" : "ghost"}
                 size="sm"
-              aria-current={isCurrentNavItem(item.id) ? 'page' : undefined}
+                aria-current={isCurrentNavItem(item.id) ? 'page' : undefined}
                 className="bg-transparent hover:bg-red-700 text-white border-0 px-2"
               >
                 <span className="mr-2">{item.icon}</span>
@@ -477,7 +392,7 @@ const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate, onTimeAdvance,
       </header>
       
       <Dialog open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
-        <DialogContent id="game-mobile-navigation" className="fixed inset-y-0 left-0 right-auto m-0 flex h-dvh max-h-dvh w-[min(88vw,24rem)] max-w-none translate-x-0 translate-y-0 flex-col gap-0 overflow-hidden rounded-none border-r bg-white p-0 pt-[env(safe-area-inset-top)] dark:bg-slate-800 lg:hidden">
+        <DialogContent id="game-mobile-navigation" className="fixed inset-y-0 left-0 right-auto m-0 flex h-dvh max-h-dvh w-[min(88vw,24rem)] max-w-none translate-x-0 translate-y-0 flex-col gap-0 overflow-hidden rounded-none sm:rounded-none border-r bg-white p-0 pt-[env(safe-area-inset-top)] dark:bg-slate-800 lg:hidden">
           <DialogHeader className="border-b px-5 py-4 pr-14 text-left">
             <DialogTitle className="text-xl font-semibold text-primary">Navigation</DialogTitle>
             <DialogDescription className="sr-only">Choose a game area, account page, or player action.</DialogDescription>
@@ -494,7 +409,7 @@ const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate, onTimeAdvance,
                   }}
                   variant="outline"
                   disabled={isAdvancingTime}
-                  className="min-h-11 flex items-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="max-lg:min-h-11 flex items-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <CalendarDays className="h-4 w-4" />
                   <span>{isAdvancingTime ? 'Processing...' : 'End Week'}</span>
@@ -523,7 +438,7 @@ const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate, onTimeAdvance,
                   variant="ghost"
                   onClick={() => handleNavigation(item.id)}
                   aria-current={isCurrentNavItem(item.id) ? 'page' : undefined}
-                  className={`min-h-11 w-full justify-start text-left text-foreground ${isCurrentNavItem(item.id) ? "bg-muted" : ""}`}
+                  className={`max-lg:min-h-11 w-full justify-start text-left text-foreground ${isCurrentNavItem(item.id) ? "bg-muted" : ""}`}
                 >
                   <span className="mr-3 text-lg" aria-hidden="true">{item.icon}</span>
                   {item.label}
@@ -547,20 +462,20 @@ const Header: React.FC<HeaderProps> = ({ currentPage, onNavigate, onTimeAdvance,
                   variant="ghost"
                   onClick={() => handleNavigation(id)}
                   aria-current={currentPage === id ? 'page' : undefined}
-                  className="min-h-11 w-full justify-start text-left text-foreground"
+                  className="max-lg:min-h-11 w-full justify-start text-left text-foreground"
                 >
                   {label}
                 </Button>
               ))}
 
               {onBackToLogin && (
-                <Button variant="ghost" onClick={onBackToLogin} className="min-h-11 w-full justify-start text-left text-destructive hover:text-destructive">
+                <Button variant="ghost" onClick={onBackToLogin} className="max-lg:min-h-11 w-full justify-start text-left text-destructive hover:text-destructive">
                   <LogOut className="mr-3 h-4 w-4" />
                   Switch Company
                 </Button>
               )}
 
-              <Button variant="ghost" onClick={() => { void onLogout(); }} className="min-h-11 w-full justify-start text-left text-destructive hover:text-destructive">
+              <Button variant="ghost" onClick={() => { void onLogout(); }} className="max-lg:min-h-11 w-full justify-start text-left text-destructive hover:text-destructive">
                 <LogOut className="mr-3 h-4 w-4" />
                 Log out player
               </Button>

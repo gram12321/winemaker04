@@ -18,18 +18,21 @@ function EconomyComparison({
   title,
   columns,
   rows,
+  tableClassName,
 }: {
   title: string;
   columns: string[];
   rows: ComparisonRow[];
+  tableClassName: string;
 }) {
   return (
-    <section className="space-y-2">
+    <section className="space-y-2 lg:space-y-1">
       <h3 className="font-medium">{title}</h3>
       <ResponsiveComparisonTable
         label={title}
         columns={columns}
         rows={rows.map((row) => ({ id: row.id, cells: [row.label, ...row.values] }))}
+        className={tableClassName}
       />
     </section>
   );
@@ -85,7 +88,7 @@ export function EconomyTab() {
   });
 
   return (
-    <div className="min-w-0 space-y-5 text-sm">
+    <div className="min-w-0 space-y-5 lg:space-y-3 text-sm">
       <p>
         The global economy moves between phases. Transitions occur mainly at season changes. The current
         phase affects sales flow, loans, and grape market pricing and demand.
@@ -107,27 +110,32 @@ export function EconomyTab() {
         title="Quick Impact Matrix (By Economy Phase)"
         columns={['System', ...ECONOMY_PHASES]}
         rows={impactRows}
+        tableClassName="max-w-5xl mx-auto"
       />
 
       <EconomyComparison
         title="Sales Modifiers"
         columns={['Phase', 'Customer Frequency', 'Order Quantity', 'Price Tolerance', 'Multiple Orders']}
         rows={salesRows}
+        tableClassName="max-w-3xl mx-auto"
       />
       <EconomyComparison
         title="Loan Interest Multipliers"
         columns={['Phase', 'Interest Multiplier']}
         rows={interestRows}
+        tableClassName="max-w-2xl mx-auto"
       />
       <EconomyComparison
         title="Grape Sell Market: Economy Multipliers"
         columns={['Phase', 'Sell Price Multiplier', 'Sell Demand Limit Multiplier', 'Volatility Pressure']}
         rows={grapeSellRows}
+        tableClassName="max-w-4xl mx-auto"
       />
       <EconomyComparison
         title="Grape Sell Market: Economy Volatility Amplitude"
         columns={['Phase', 'Price Shock Amplitude', 'Demand Shock Amplitude']}
         rows={volatilityRows}
+        tableClassName="max-w-4xl mx-auto"
       />
       <section className="space-y-2">
         <p className="text-xs text-muted-foreground">
@@ -137,6 +145,7 @@ export function EconomyTab() {
           title="Grape Buy Market: Economy Impact"
           columns={['Phase', 'Mirrored Buy Baseline', 'Fixed Buy Spread', 'Economy + Spread']}
           rows={buyRows}
+          tableClassName="max-w-4xl mx-auto"
         />
       </section>
 

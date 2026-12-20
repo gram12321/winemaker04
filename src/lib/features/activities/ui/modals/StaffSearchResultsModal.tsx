@@ -110,7 +110,7 @@ export const StaffSearchResultsModal: React.FC<StaffSearchResultsModalProps> = (
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => { if (!open) handleClose(); }}>
-      <DialogContent onPointerDownOutside={(event) => event.preventDefault()} aria-describedby={undefined} className="bg-gray-900 rounded-lg shadow-lg w-full max-w-5xl overflow-hidden flex flex-col scrollbar-styled w-[calc(100%-1rem)] max-h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-1rem)] min-w-0 gap-0 p-0 [&>button]:text-gray-200">
+      <DialogContent overlayClassName="lg:bg-black/50" onPointerDownOutside={(event) => event.preventDefault()} aria-describedby={undefined} className="bg-gray-900 rounded-lg shadow-lg w-full max-w-5xl short-screen-form overflow-hidden flex flex-col scrollbar-styled w-[calc(100%-1rem)] max-h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-1rem)] lg:max-h-[90vh] min-w-0 gap-0 p-0 [&>button]:text-gray-200">
         {/* Header */}
         <div className="flex justify-between items-start shrink-0 gap-3 p-4 pr-16 sm:p-6 sm:pr-16 border-b border-gray-700">
           <div>
@@ -124,7 +124,7 @@ export const StaffSearchResultsModal: React.FC<StaffSearchResultsModalProps> = (
             <button
               onClick={handleMinimize}
               aria-label="Minimize results"
-              className="inline-flex min-h-11 min-w-11 items-center justify-center text-gray-400 hover:text-white rounded transition-colors"
+              className="inline-flex max-lg:min-h-11 max-lg:min-w-11 items-center justify-center text-gray-400 hover:text-white rounded transition-colors"
               title="Minimize"
             >
               <Minimize2 className="h-5 w-5" />
@@ -189,7 +189,7 @@ export const StaffSearchResultsModal: React.FC<StaffSearchResultsModalProps> = (
                   <div className="bg-gray-800 rounded-lg p-4 border border-gray-700">
                     <h4 className="text-sm font-medium text-white mb-4">Personal Information</h4>
                     <div className="space-y-3 text-sm">
-                      <div className="flex flex-wrap gap-x-3 gap-y-1 justify-between">
+                      <div className="flex flex-wrap gap-x-3 gap-y-1 justify-between md:flex-nowrap md:gap-0">
                         <span className="text-gray-400">Name:</span>
                         <div className="flex items-center gap-2">
                           <span className={`${getFlagIcon(selectedCandidate.nationality)} text-base`}></span>
@@ -204,11 +204,11 @@ export const StaffSearchResultsModal: React.FC<StaffSearchResultsModalProps> = (
                           </div>
                         </div>
                       )}
-                      <div className="flex flex-wrap gap-x-3 gap-y-1 justify-between">
+                      <div className="flex flex-wrap gap-x-3 gap-y-1 justify-between md:flex-nowrap md:gap-0">
                         <span className="text-gray-400">Nationality:</span>
                         <span className="text-white">{selectedCandidate.nationality}</span>
                       </div>
-                      <div className="flex flex-wrap gap-x-3 gap-y-1 justify-between">
+                      <div className="flex flex-wrap gap-x-3 gap-y-1 justify-between md:flex-nowrap md:gap-0">
                         <span className="text-gray-400">Skill Level:</span>
                         <Badge variant="outline" className={`text-xs bg-gray-600 text-white border-gray-500 ${getColorClass(selectedCandidate.skillLevel)}`}>
                           {getSkillLevelInfo(selectedCandidate.skillLevel).name} ({formatNumber(selectedCandidate.skillLevel * 100, { smartDecimals: true })}%)
@@ -262,7 +262,7 @@ export const StaffSearchResultsModal: React.FC<StaffSearchResultsModalProps> = (
         </div>
 
         {/* Footer */}
-        <div className="shrink-0 flex flex-col gap-3 sm:flex-row sm:justify-between sm:items-center p-4 sm:p-6 border-t [&_button]:min-h-11 border-gray-700">
+        <div className="shrink-0 flex flex-col gap-3 sm:flex-row sm:justify-between sm:items-center p-4 sm:p-6 border-t max-lg:[&_button]:min-h-11 border-gray-700">
           <div className="text-sm text-gray-400">
             <span className="font-medium text-white">{availableCandidates.length}</span> candidate{availableCandidates.length !== 1 ? 's' : ''} remaining
           </div>

@@ -295,7 +295,7 @@ function App({ adminFeature }: AppProps) {
   }
 
   return (
-    <div className="min-h-dvh bg-gradient-to-br from-amber-50 to-orange-100">
+    <div className="game-shell min-h-dvh bg-gradient-to-br from-amber-50 to-orange-100">
       <Header
         currentPage={currentPage}
         onNavigate={handleNavigate}

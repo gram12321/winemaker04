@@ -51,17 +51,17 @@ const VineyardModal: React.FC<VineyardModalProps> = ({ isOpen, onClose, vineyard
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="w-[calc(100%-1rem)] min-w-0 max-w-3xl p-0 gap-0 overflow-hidden max-h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-1rem)] flex flex-col scrollbar-styled">
+      <DialogContent className="w-[calc(100%-1rem)] min-w-0 max-w-3xl p-0 gap-0 overflow-hidden max-h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-1rem)] md:max-h-[85vh] flex flex-col scrollbar-styled">
         {/* Top image bar */}
         <div
-          className="min-h-36 shrink-0 bg-cover bg-center relative"
+          className="min-h-36 md:h-36 md:min-h-0 shrink-0 bg-cover bg-center relative"
           style={{
             backgroundImage:
               "url('https://images.unsplash.com/photo-1516594798947-e65505dbb29d?w=1200&h=300&fit=crop')",
           }}
         >
           <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
-          <div className="relative p-4 pt-12 flex flex-wrap gap-2 items-end justify-between">
+          <div className="relative p-4 pt-12 flex flex-wrap gap-2 items-end justify-between md:absolute md:bottom-0 md:left-0 md:right-0 md:pt-4 md:flex-nowrap md:gap-0">
             <div className="min-w-0 max-w-full flex-1">
               <div className="min-w-0 break-words text-white text-lg font-semibold flex items-center gap-2">
                 <Grape className="h-5 w-5" />
@@ -291,7 +291,7 @@ const VineyardModal: React.FC<VineyardModalProps> = ({ isOpen, onClose, vineyard
                     className="max-w-sm"
                     variant="panel"
                     density="compact"
-                    triggerClassName="w-full bg-gray-200 rounded-full h-2 relative group cursor-help"
+                    triggerClassName="w-full cursor-help"
                   >
                     <div className="w-full bg-gray-200 rounded-full h-2 relative group cursor-help">
                       <div

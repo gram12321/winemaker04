@@ -666,13 +666,13 @@ export function ResearchWorkspace({
           <div className="grid gap-3 lg:grid-cols-[1.4fr_repeat(2,minmax(0,0.75fr))_auto]">
             <Input
               aria-label="Search research projects"
-              className="min-h-11"
+              className="max-lg:min-h-11"
               value={searchTerm}
               onChange={(event) => setSearchTerm(event.target.value)}
               placeholder="Search project, reward, prerequisite, or unlock"
             />
             <Select value={viewMode} onValueChange={(value) => setViewMode(value as ViewMode)}>
-              <SelectTrigger aria-label="Research map view" className="min-h-11">
+              <SelectTrigger aria-label="Research map view" className="max-lg:min-h-11">
                 <SelectValue placeholder="Map view" />
               </SelectTrigger>
               <SelectContent>
@@ -681,7 +681,7 @@ export function ResearchWorkspace({
               </SelectContent>
             </Select>
             <Select value={statusFilter} onValueChange={(value) => setStatusFilter(value as 'all' | ResearchStatus)}>
-              <SelectTrigger aria-label="Research project status" className="min-h-11">
+              <SelectTrigger aria-label="Research project status" className="max-lg:min-h-11">
                 <SelectValue placeholder="Status" />
               </SelectTrigger>
               <SelectContent>
@@ -692,7 +692,7 @@ export function ResearchWorkspace({
                 <SelectItem value="completed">Completed</SelectItem>
               </SelectContent>
             </Select>
-            <div className="flex min-h-11 items-center justify-end gap-2 rounded-md border px-3">
+            <div className="flex max-lg:min-h-11 items-center justify-end gap-2 rounded-md border px-3">
               <Switch id={`${variant}-hide-completed`} checked={hideCompleted} onCheckedChange={setHideCompleted} />
               <Label htmlFor={`${variant}-hide-completed`} className="text-sm">Hide completed</Label>
             </div>
@@ -809,7 +809,7 @@ export function ResearchWorkspace({
                                       <span>{formatNumber(model.totalCost, { currency: true, decimals: 0 })}</span>
                                       <span>{model.totalWork.toLocaleString()} work</span>
                                       <span>Difficulty {model.project.complexity}/10</span>
-                                      <a href="#research-project-brief" className="flex min-h-11 items-center underline underline-offset-2 xl:hidden" onClick={(event) => { event.stopPropagation(); setSelectedProjectId(model.project.id); }} aria-label={`Read project brief for ${model.project.title}`}>View project brief</a>
+                                      <a href="#research-project-brief" className="flex max-lg:min-h-11 items-center underline underline-offset-2 xl:hidden" onClick={(event) => { event.stopPropagation(); setSelectedProjectId(model.project.id); }} aria-label={`Read project brief for ${model.project.title}`}>View project brief</a>
                                     </div>
                                     <div className="mt-2 flex items-center justify-between gap-2">
                                       <UnifiedTooltip
@@ -845,7 +845,7 @@ export function ResearchWorkspace({
                                       {!readOnly ? (
                                         <Button
                                           size="sm"
-                                          className="min-h-11"
+                                          className="max-lg:min-h-11"
                                           disabled={isDisabled}
                                           onClick={(event) => {
                                             event.stopPropagation();
@@ -900,7 +900,7 @@ export function ResearchWorkspace({
                                     {!readOnly ? (
                                       <Button
                                         size="sm"
-                                        className="min-h-11"
+                                        className="max-lg:min-h-11"
                                         disabled={isDisabled}
                                         onClick={(event) => {
                                           event.stopPropagation();
@@ -923,7 +923,7 @@ export function ResearchWorkspace({
                                     <span>{formatNumber(model.totalCost, { currency: true, decimals: 0 })}</span>
                                     <span>{model.totalWork.toLocaleString()} work</span>
                                     <span>Difficulty {model.project.complexity}/10</span>
-                                      <a href="#research-project-brief" className="flex min-h-11 items-center underline underline-offset-2 xl:hidden" onClick={(event) => { event.stopPropagation(); setSelectedProjectId(model.project.id); }} aria-label={`Read project brief for ${model.project.title}`}>View project brief</a>
+                                      <a href="#research-project-brief" className="flex max-lg:min-h-11 items-center underline underline-offset-2 xl:hidden" onClick={(event) => { event.stopPropagation(); setSelectedProjectId(model.project.id); }} aria-label={`Read project brief for ${model.project.title}`}>View project brief</a>
                                     <span>{getGateLabel(model)}</span>
                                   </div>
                                 </div>

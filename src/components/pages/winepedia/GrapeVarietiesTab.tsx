@@ -81,7 +81,7 @@ export function GrapeVarietiesTab() {
                 variant="panel"
                 density="compact"
               >
-                <div className={`text-sm font-semibold mt-2 cursor-help inline-flex flex-wrap items-center gap-2 ${isLocked ? 'opacity-50' : ''}`}>
+                <div className={`text-sm font-semibold mt-2 cursor-help inline-flex flex-wrap items-center gap-2 lg:flex-nowrap ${isLocked ? 'opacity-50' : ''}`}>
                   <span>Grape Difficulty:</span>
                   <span>{grape.difficultyCategory}</span>
                   <span className={getColorClass(grape.difficulty.score)}>
@@ -89,8 +89,8 @@ export function GrapeVarietiesTab() {
                   </span>
                 </div>
               </UnifiedTooltip>
-              <Button id={`grape-details-${grape.name}`} type="button" variant="outline" className="min-h-11 h-auto w-full whitespace-normal" onClick={(event) => { event.stopPropagation(); setSelectedGrape(grape.name); }}>
-                View {grape.name} details
+              <Button id={`grape-details-${grape.name}`} type="button" variant="outline" className={`max-lg:min-h-11 max-lg:h-auto w-full whitespace-normal lg:h-auto lg:w-auto lg:justify-start lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:text-sm lg:font-medium lg:shadow-none lg:hover:bg-transparent ${isLocked ? 'lg:text-gray-400' : 'lg:text-blue-600 lg:hover:text-blue-600'}`} onClick={(event) => { event.stopPropagation(); setSelectedGrape(grape.name); }}>
+                <span className="lg:hidden">View {grape.name} details</span><span className="hidden lg:inline">Click to view details →</span>
               </Button>
             </GridCard>
           );

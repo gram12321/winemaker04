@@ -223,9 +223,9 @@ export const LenderSearchResultsModal: React.FC<LenderSearchResultsModalProps> =
   return (
     <>
       <Dialog open={isOpen} onOpenChange={(open) => { if (!open) handleClose(); }}>
-        <DialogContent aria-describedby={undefined}
+        <DialogContent overlayClassName="lg:bg-black/50" aria-describedby={undefined}
         onOpenAutoFocus={() => { returnFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null; }}
-        onCloseAutoFocus={(event) => { event.preventDefault(); returnFocusRef.current?.focus(); }} className="bg-gray-900 text-white w-[calc(100vw-1rem)] max-w-6xl max-h-[calc(100dvh-1rem)] gap-0 p-0 overflow-hidden flex flex-col [&>button]:hidden">
+        onCloseAutoFocus={(event) => { event.preventDefault(); returnFocusRef.current?.focus(); }} className="bg-gray-900 text-white w-[calc(100vw-1rem)] max-w-6xl max-h-[calc(100dvh-1rem)] lg:max-h-[90vh] gap-0 p-0 short-screen-form overflow-hidden flex flex-col [&>button]:hidden">
           {/* Header */}
           <div className="flex shrink-0 justify-between items-start gap-2 p-3 sm:p-6 border-b border-gray-700">
             <div>
@@ -238,14 +238,14 @@ export const LenderSearchResultsModal: React.FC<LenderSearchResultsModalProps> =
             <div className="flex items-center gap-2">
               <button
                 onClick={handleMinimize}
-                className="min-h-11 min-w-11 flex items-center justify-center text-gray-400 hover:text-white p-1 rounded transition-colors"
+                className="max-lg:min-h-11 max-lg:min-w-11 flex items-center justify-center text-gray-400 hover:text-white p-1 rounded transition-colors"
                 title="Minimize"
               >
                 <Minimize2 className="h-5 w-5" />
               </button>
               <button
                 onClick={handleClose}
-                aria-label="Close dialog" className="flex min-h-11 min-w-11 shrink-0 items-center justify-center text-gray-400 hover:text-white text-2xl leading-none"
+                aria-label="Close dialog" className="flex max-lg:min-h-11 max-lg:min-w-11 shrink-0 items-center justify-center text-gray-400 hover:text-white text-2xl leading-none"
               >
                 <X className="h-6 w-6" />
               </button>
@@ -337,11 +337,11 @@ export const LenderSearchResultsModal: React.FC<LenderSearchResultsModalProps> =
                         </Badge>
                       </div>
                       <div className="mt-3 space-y-2 text-sm">
-                        <div className="flex flex-wrap justify-between gap-x-3 gap-y-1">
+                        <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 lg:flex-nowrap lg:gap-0">
                           <span className="text-gray-400">Base Interest Rate:</span>
                           <span className="text-white font-medium">{formatPercent(selectedOffer.lender.baseInterestRate)}</span>
                         </div>
-                        <div className="flex flex-wrap justify-between gap-x-3 gap-y-1">
+                        <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 lg:flex-nowrap lg:gap-0">
                           <span className="text-gray-400">Risk Tolerance:</span>
                           <span className="text-white font-medium">{formatNumber(selectedOffer.lender.riskTolerance * 100, { smartDecimals: true })}%</span>
                         </div>
@@ -361,7 +361,7 @@ export const LenderSearchResultsModal: React.FC<LenderSearchResultsModalProps> =
                             step={1000}
                             className="w-full"
                           />
-                          <label className="block text-sm text-gray-300">
+                          <label className="block text-sm text-gray-300 lg:sr-only lg:focus-within:not-sr-only">
                             Loan amount
                             <input type="number" inputMode="numeric" key={loanAmount} defaultValue={loanAmount}
                               min={selectedOffer.lender.minLoanAmount} max={loanAmountCap ?? selectedOffer.lender.maxLoanAmount} step={1000}
@@ -374,9 +374,9 @@ export const LenderSearchResultsModal: React.FC<LenderSearchResultsModalProps> =
                                   event.currentTarget.value = String(next);
                                 } else { event.currentTarget.value = String(loanAmount); }
                               }}
-                              className="mt-1 min-h-11 w-full rounded border border-gray-600 bg-gray-800 px-3 py-2 text-base text-white" />
+                              className="mt-1 max-lg:min-h-11 w-full rounded border border-gray-600 bg-gray-800 px-3 py-2 text-base text-white" />
                           </label>
-                          <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 text-sm text-gray-400">
+                          <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 lg:flex-nowrap lg:gap-0 text-sm text-gray-400">
                             <span>{formatNumber(selectedOffer.lender.minLoanAmount, { currency: true })}</span>
                             <span className="font-medium text-white">{formatNumber(loanAmount, { currency: true })}</span>
                             <span>
@@ -404,7 +404,7 @@ export const LenderSearchResultsModal: React.FC<LenderSearchResultsModalProps> =
                             step={1}
                             className="w-full"
                           />
-                          <label className="block text-sm text-gray-300">
+                          <label className="block text-sm text-gray-300 lg:sr-only lg:focus-within:not-sr-only">
                             Duration in seasons
                             <input type="number" inputMode="numeric" key={durationSeasons} defaultValue={durationSeasons}
                               min={selectedOffer.lender.minDurationSeasons} max={selectedOffer.lender.maxDurationSeasons} step={1}
@@ -417,9 +417,9 @@ export const LenderSearchResultsModal: React.FC<LenderSearchResultsModalProps> =
                                   event.currentTarget.value = String(next);
                                 } else { event.currentTarget.value = String(durationSeasons); }
                               }}
-                              className="mt-1 min-h-11 w-full rounded border border-gray-600 bg-gray-800 px-3 py-2 text-base text-white" />
+                              className="mt-1 max-lg:min-h-11 w-full rounded border border-gray-600 bg-gray-800 px-3 py-2 text-base text-white" />
                           </label>
-                          <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 text-sm text-gray-400">
+                          <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 lg:flex-nowrap lg:gap-0 text-sm text-gray-400">
                             <span>{formatNumber(selectedOffer.lender.minDurationSeasons / 4, { smartDecimals: true })} years</span>
                             <span className="font-medium text-white">{formatNumber(durationSeasons / 4, { smartDecimals: true })} years</span>
                             <span>{formatNumber(selectedOffer.lender.maxDurationSeasons / 4, { smartDecimals: true })} years</span>
@@ -459,19 +459,19 @@ export const LenderSearchResultsModal: React.FC<LenderSearchResultsModalProps> =
                     <div className="bg-gray-800 rounded-lg p-4 border border-gray-700">
                       <h4 className="text-sm font-medium text-white mb-4">Loan Terms</h4>
                       <div className="space-y-3 text-sm">
-                        <div className="flex flex-wrap justify-between gap-x-3 gap-y-1">
+                        <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 lg:flex-nowrap lg:gap-0">
                           <span className="text-gray-400">Principal Amount:</span>
                           <span className="text-white font-medium">{formatNumber(loanAmount, { currency: true })}</span>
                         </div>
-                        <div className="flex flex-wrap justify-between gap-x-3 gap-y-1">
+                        <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 lg:flex-nowrap lg:gap-0">
                           <span className="text-gray-400">Duration:</span>
                           <span className="text-white">{formatNumber(durationSeasons / 4, { smartDecimals: true })} years ({durationSeasons} seasons)</span>
                         </div>
-                        <div className="flex flex-wrap justify-between gap-x-3 gap-y-1">
+                        <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 lg:flex-nowrap lg:gap-0">
                           <span className="text-gray-400">Interest Rate:</span>
                           <span className="text-white">{formatPercent(effectiveRate)}</span>
                         </div>
-                        <div className="flex flex-wrap justify-between gap-x-3 gap-y-1">
+                        <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 lg:flex-nowrap lg:gap-0">
                           <span className="text-gray-400">Seasonal Payment:</span>
                           <span className="text-white">{formatNumber(seasonalPayment, { currency: true })}</span>
                         </div>
@@ -482,11 +482,11 @@ export const LenderSearchResultsModal: React.FC<LenderSearchResultsModalProps> =
                     <div className="bg-gray-800 rounded-lg p-4 border border-gray-700">
                       <h4 className="text-sm font-medium text-white mb-4">Cost Breakdown</h4>
                       <div className="space-y-3 text-sm">
-                        <div className="flex flex-wrap justify-between gap-x-3 gap-y-1">
+                        <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 lg:flex-nowrap lg:gap-0">
                           <span className="text-gray-400">Origination Fee:</span>
                           <span className="text-orange-400 font-medium">{formatNumber(originationFee, { currency: true })}</span>
                         </div>
-                        <div className="flex flex-wrap justify-between gap-x-3 gap-y-1">
+                        <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 lg:flex-nowrap lg:gap-0">
                           <span className="text-gray-400">Total Interest:</span>
                           <span className="text-yellow-400">{formatNumber(totalInterest, { currency: true })}</span>
                         </div>
@@ -501,7 +501,7 @@ export const LenderSearchResultsModal: React.FC<LenderSearchResultsModalProps> =
                     <div className="bg-gray-800 rounded-lg p-4 border border-gray-700">
                       <h4 className="text-sm font-medium text-white mb-3">Work Required</h4>
                       <div className="space-y-2 text-sm">
-                        <div className="flex flex-wrap justify-between gap-x-3 gap-y-1">
+                        <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 lg:flex-nowrap lg:gap-0">
                           <span className="text-gray-400">Total Work:</span>
                           <span className="text-white font-medium">{formatNumber(workCalculation.totalWork, { smartDecimals: true })} work units</span>
                         </div>

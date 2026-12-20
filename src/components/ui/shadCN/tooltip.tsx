@@ -1,5 +1,4 @@
 import * as React from "react"
-import { useState } from "react"
 import * as TooltipPrimitive from "@radix-ui/react-tooltip"
 import { Info } from "lucide-react"
 import { cn, getColorClass, getBadgeColorClasses, formatNumber } from "@/lib/utils/utils"
@@ -194,340 +193,106 @@ export function TooltipPill({ value, positive }: { value: React.ReactNode; posit
 }
 
 // =============================
-// MOBILE DIALOG WRAPPER
-// =============================
-
-type MobileDialogWrapperProps = Omit<React.HTMLAttributes<HTMLDivElement>, 'content'> & {
-  children: React.ReactNode;
-  content: React.ReactNode;
-  title?: string;
-  triggerClassName?: string;
-  contentClassName?: string;
-};
-
-export const MobileDialogWrapper = React.forwardRef<HTMLDivElement, MobileDialogWrapperProps>(function MobileDialogWrapper(
-  {
-    children,
-    content,
-    title,
-    triggerClassName,
-    contentClassName = "max-w-sm",
-    className,
-    onClick,
-    ...rest
-  },
-  ref
-) {
-  const isNarrowLayout = useIsMobile();
-  const needsTouchDisclosure = useNeedsTouchDisclosure();
-  const isMobile = isNarrowLayout || needsTouchDisclosure;
-  const [open, setOpen] = useState(false);
-  const combinedClassName = cn(triggerClassName, className);
-  const triggerDivRef = React.useRef<HTMLDivElement | null>(null);
-
-  if (isMobile) {
-    // Extract onClick from rest to merge with our handler
-    const { onClick: restOnClick, onPointerDown: restOnPointerDown, onMouseDown: restOnMouseDown, ...restProps } = rest as any;
-
-    const handleMobileClick = (event: React.MouseEvent<HTMLDivElement>) => {
-      // Stop propagation immediately to prevent bubbling to parent row/card
-      // This must happen before any other handlers to ensure the row click doesn't fire
-      event.stopPropagation();
-      event.nativeEvent.stopImmediatePropagation?.(); // Also stop on native event if available
-      
-      // Call any onClick handler from props first
-      restOnClick?.(event);
-      onClick?.(event);
-      if (!event.defaultPrevented) {
-        setOpen(true);
-      }
-    };
-
-    const handleMobilePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
-      event.stopPropagation(); // Stop propagation at capture phase
-      restOnPointerDown?.(event);
-    };
-
-    const handleMobileMouseDown = (event: React.MouseEvent<HTMLDivElement>) => {
-      event.stopPropagation(); // Stop propagation at capture phase
-      restOnMouseDown?.(event);
-    };
-
-    const handleDialogContentClick = (event: React.MouseEvent) => {
-      event.stopPropagation(); // Prevent clicks inside dialog (including close button) from propagating to parent row/card
-    };
-
-    const handleInteractOutside = (event: Event) => {
-      event.stopPropagation(); // Prevent clicks outside dialog (on overlay/backdrop) from propagating to parent row/card
-      // Note: We don't call preventDefault() so the dialog still closes normally
-    };
-
-    return (
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogTrigger asChild>
-          <div
-            ref={(node) => {
-              triggerDivRef.current = node;
-              if (typeof ref === 'function') ref(node as any);
-              else if (ref && 'current' in (ref as any)) (ref as any).current = node;
-            }}
-            className={combinedClassName}
-            onClick={handleMobileClick}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter' || event.key === ' ') {
-                event.preventDefault();
-                setOpen(true);
-              }
-            }}
-            onPointerDown={handleMobilePointerDown}
-            onMouseDown={handleMobileMouseDown}
-            style={{ position: 'relative', zIndex: 1 }} // Ensure wrapper is on top for event handling
-            tabIndex={0}
-            role="button"
-            aria-haspopup="dialog"
-            aria-expanded={open}
-            aria-label={title ? `More information about ${title}` : 'More information'}
-            {...restProps}
-          >
-            {children}
-          </div>
-        </DialogTrigger>
-        <DialogContent
-          className={contentClassName}
-          onClick={handleDialogContentClick}
-          onInteractOutside={handleInteractOutside}
-          onCloseAutoFocus={(event) => {
-            event.preventDefault();
-            // Restore focus to trigger to avoid focus remaining inside aria-hidden content during exit
-            triggerDivRef.current?.focus();
-          }}
-        >
-          <DialogHeader>
-            <DialogTitle className={title ? undefined : "sr-only"}>
-              {title || "Tooltip Information"}
-            </DialogTitle>
-            <DialogDescription className="sr-only">
-              {title ? `Details about ${title}` : "Additional information"}
-            </DialogDescription>
-          </DialogHeader>
-          <div className="text-sm" onClick={handleDialogContentClick}>{content}</div>
-        </DialogContent>
-      </Dialog>
-    );
-  }
-
-  if (React.isValidElement(children)) {
-    const child = children as React.ReactElement<any>;
-    const existingOnClick = child.props?.onClick as ((event: React.MouseEvent<any>) => void) | undefined;
-
-    const handleDesktopClick = (event: React.MouseEvent<any>) => {
-      existingOnClick?.(event);
-      if (!event.defaultPrevented) {
-        onClick?.(event);
-      }
-    };
-
-    const mergedProps: Record<string, any> = {
-      ...rest,
-      ref,
-      className: cn(child.props?.className, combinedClassName),
-    };
-
-    if (existingOnClick || onClick) {
-      mergedProps.onClick = handleDesktopClick;
-    }
-
-    return React.cloneElement(child, mergedProps);
-  }
-
-  return (
-    <div ref={ref} className={combinedClassName} onClick={onClick} {...rest}>
-      {children}
-    </div>
-  );
-});
-
-// =============================
-// UNIFIED TOOLTIP COMPONENT
+// UNIFIED TOOLTIP
 // =============================
 
 export type UnifiedTooltipProps = {
   children: React.ReactNode;
   content: React.ReactNode;
   title?: string;
-  // Tooltip positioning
   side?: 'top' | 'right' | 'bottom' | 'left';
   sideOffset?: number;
-  // Styling
   variant?: 'default' | 'panel';
   density?: 'normal' | 'compact';
   scrollable?: boolean;
   maxHeight?: string;
   className?: string;
   contentClassName?: string;
-  // Mobile hints
+  triggerClassName?: string;
+  /** Use only for a dedicated information button, never for a child with its own action. */
+  triggerAsChild?: boolean;
+  onOpen?: () => void;
   showMobileHint?: boolean;
   mobileHintVariant?: 'underline' | 'corner-dot';
-  mobileHintDotPosition?: 'top-right' | 'top-left' | 'bottom-right' | 'bottom-left';
-  mobileHintClassName?: string;
-  mobileHintDotClassName?: string;
-  // Trigger styling
-  triggerClassName?: string;
-  // Event handling
-  onClick?: (event: React.MouseEvent) => void;
-  onPointerDown?: (event: React.PointerEvent) => void;
-  onMouseDown?: (event: React.MouseEvent) => void;
 };
 
-/**
- * UnifiedTooltip - A single component that handles both desktop (hover) and mobile (click dialog) tooltips
- * 
- * This component replaces the complex TooltipProvider/Tooltip/TooltipTrigger/TooltipContent/MobileDialogWrapper pattern
- * with a single, simpler component that handles all event propagation correctly.
- * 
- * @example
- * <UnifiedTooltip content={<div>Tooltip content</div>} title="Tooltip Title">
- *   <div>Hover/click me</div>
- * </UnifiedTooltip>
- */
+const stopPropagation = (event: React.SyntheticEvent) => event.stopPropagation();
+
 export const UnifiedTooltip = React.forwardRef<HTMLDivElement, UnifiedTooltipProps>(
-  function UnifiedTooltip(
-    {
-      children,
-      content,
-      title,
-      side = 'top',
-      sideOffset = 4,
-      variant = 'panel',
-      density = 'compact',
-      scrollable = false,
-      maxHeight = 'max-h-60',
-      className,
-      contentClassName,
-      showMobileHint = true,
-      mobileHintVariant = 'underline',
-      mobileHintDotPosition = 'top-right',
-      mobileHintClassName,
-      mobileHintDotClassName,
-      triggerClassName,
-      onClick,
-      onPointerDown,
-      onMouseDown,
-      ...rest
-    },
-    ref
-  ) {
-  const isNarrowLayout = useIsMobile();
-  const needsTouchDisclosure = useNeedsTouchDisclosure();
-  const isMobile = isNarrowLayout || needsTouchDisclosure;
-    const [dialogOpen, setDialogOpen] = useState(false);
+  function UnifiedTooltip({
+    children, content, title, side = 'top', sideOffset = 4, variant = 'panel',
+    density = 'compact', scrollable = false, maxHeight = 'max-h-60',
+    className, contentClassName, triggerClassName, triggerAsChild = false,
+    onOpen, showMobileHint = true, mobileHintVariant,
+  }, ref) {
+    const narrow = useIsMobile();
+    const touch = useNeedsTouchDisclosure();
+    if (content == null || content === '') return <>{children}</>;
 
-    // Mobile: Handle click events with proper propagation stopping
-    if (isMobile) {
-      const handleMobileClick = (event: React.MouseEvent<HTMLButtonElement>) => {
-        // Stop propagation immediately to prevent bubbling to parent row/card
-        event.stopPropagation();
-        event.nativeEvent.stopImmediatePropagation?.();
-        
-        // Call any onClick handler from props
-        onClick?.(event);
-        
-        if (!event.defaultPrevented) {
-          setDialogOpen(true);
-        }
-      };
+    const handleOpenChange = (open: boolean) => {
+      if (open) onOpen?.();
+    };
+    const colors = variant === 'panel'
+      ? 'bg-gray-900 text-white border border-gray-700 shadow-lg'
+      : 'bg-primary text-primary-foreground';
 
-      const handleDialogContentClick = (event: React.MouseEvent) => {
-        event.stopPropagation();
-      };
-
-      const handleInteractOutside = (event: Event) => {
-        event.stopPropagation();
-      };
-
-    return (
-        <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-          <div
-            ref={ref}
-            className={cn(
-              'relative inline-flex min-w-0 max-w-full items-center',
-              showMobileHint && (mobileHintDotPosition.includes('left') ? 'pl-8' : 'pr-8'),
-              className,
-              triggerClassName
-            )}
-            onClick={onClick}
-            data-tooltip-trigger="true"
-            {...rest}
-          >
-            {children}
-            {showMobileHint && (
-              <DialogTrigger asChild>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  aria-label={title ? `More information about ${title}` : 'More information'}
-                  aria-haspopup="dialog"
-                  aria-expanded={dialogOpen}
-                  className={cn(
-                    'absolute z-10 size-8 rounded-full bg-background/70 text-muted-foreground shadow-none hover:bg-background',
-                    mobileHintDotPosition.includes('left') ? 'left-0' : 'right-0',
-                    mobileHintDotPosition.includes('top') ? 'top-0' : 'bottom-0',
-                    mobileHintVariant === 'corner-dot' ? 'border-dotted' : 'border-solid',
-                    mobileHintClassName,
-                    mobileHintDotClassName
-                  )}
-                  onClick={handleMobileClick}
-                  onPointerDown={onPointerDown}
-                  onMouseDown={onMouseDown}
-                >
-                  <Info className="size-4" aria-hidden="true" />
-                </Button>
+    if (narrow || touch) {
+      if (!showMobileHint) return <>{children}</>;
+      // React events from a portalled dialog still bubble to the row containing it.
+      // Keep that boundary around the disclosure only, not the original action.
+      return (
+        <div
+          ref={ref}
+          data-tooltip-trigger="true"
+          className={cn(triggerClassName, 'inline-flex min-w-0 max-w-full items-center align-middle')}
+        >
+          {!triggerAsChild && children}
+          <span className="contents" onClick={stopPropagation} onKeyDown={stopPropagation} onMouseDown={stopPropagation}>
+            <Dialog onOpenChange={handleOpenChange}>
+              <DialogTrigger asChild onPointerDown={stopPropagation}>
+                {triggerAsChild ? children : (
+                  <Button
+                    type="button" variant="ghost" size="icon"
+                    aria-label={title ? `More information about ${title}` : 'More information'}
+                    className={cn(
+                      'size-11 shrink-0 rounded-full text-current opacity-80 hover:opacity-100 lg:size-8',
+                      mobileHintVariant === 'corner-dot' && 'max-lg:size-9'
+                    )}
+                  >
+                    <Info aria-hidden="true" />
+                  </Button>
+                )}
               </DialogTrigger>
-            )}
-          </div>
-          <DialogContent
-            className={cn('w-[calc(100vw-1rem)] max-h-[75dvh] sm:max-h-[60dvh]', contentClassName || "max-w-sm")}
-            onClick={handleDialogContentClick}
-            onInteractOutside={handleInteractOutside}
-          >
-            <DialogHeader>
-              <DialogTitle className={title ? undefined : "sr-only"}>
-                {title || "Tooltip Information"}
-              </DialogTitle>
-              <DialogDescription className="sr-only">
-                {title ? `Details about ${title}` : "Additional information"}
-              </DialogDescription>
-            </DialogHeader>
-            <div className="max-h-[55dvh] overflow-y-auto text-sm leading-relaxed" onClick={handleDialogContentClick}>{content}</div>
-          </DialogContent>
-        </Dialog>
+              <DialogContent
+                className={cn('max-h-[80dvh] max-w-sm gap-2 text-left', colors, className, contentClassName)}
+              >
+                <DialogHeader className="pr-8 text-left">
+                  <DialogTitle>{title || 'More information'}</DialogTitle>
+                  <DialogDescription className="sr-only">
+                    {title ? `Details about ${title}` : 'Additional information'}
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="min-w-0 break-words text-sm leading-relaxed">{content}</div>
+              </DialogContent>
+            </Dialog>
+          </span>
+        </div>
       );
     }
 
-    // Desktop: Use Radix UI tooltip directly
-  const desktopTriggerChildren = React.isValidElement(children)
-    ? (() => {
-        const child = children as React.ReactElement<any>;
-        if (child.type === React.Fragment) {
-          return <span tabIndex={0} aria-label={title} className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">{child}</span>;
-        }
-        const nativeFocusable = typeof child.type === 'string'
-          && ['a', 'button', 'input', 'select', 'textarea', 'summary'].includes(child.type);
-        return React.cloneElement(child, {
-          tabIndex: nativeFocusable ? child.props.tabIndex : (child.props.tabIndex ?? 0),
-          'aria-label': child.props['aria-label'] ?? title,
-          className: cn(child.props.className, !nativeFocusable && 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'),
-        });
-      })()
-    : <span tabIndex={0} aria-label={title} className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">{children}</span>;
+    // Radix composes focus/hover handlers onto the child without replacing its action.
+    const child = React.isValidElement<React.HTMLAttributes<HTMLElement>>(children) && children.type !== React.Fragment
+      ? children
+      : <span>{children}</span>;
+    const trigger = React.cloneElement(child, {
+      tabIndex: child.props.tabIndex ?? 0,
+      className: cn(child.props.className, triggerClassName, 'focus-visible:ring-2 focus-visible:ring-ring'),
+    });
 
-  return (
+    return (
       <TooltipPrimitive.Provider>
-        <TooltipPrimitive.Root>
-          <TooltipPrimitive.Trigger asChild className={triggerClassName}>
-            {desktopTriggerChildren}
-          </TooltipPrimitive.Trigger>
+        <TooltipPrimitive.Root onOpenChange={handleOpenChange}>
+          <TooltipPrimitive.Trigger asChild>{trigger}</TooltipPrimitive.Trigger>
           <TooltipPrimitive.Portal>
             <TooltipPrimitive.Content
               ref={ref}
@@ -536,15 +301,12 @@ export const UnifiedTooltip = React.forwardRef<HTMLDivElement, UnifiedTooltipPro
               className={cn(
                 "z-[110] rounded-md text-xs animate-in fade-in-0 zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 origin-[--radix-tooltip-content-transform-origin]",
                 density === 'compact' ? 'px-2 py-1' : 'px-3 py-1.5',
-                variant === 'panel'
-                  ? 'bg-gray-900 text-white border border-gray-700 shadow-lg'
-                  : 'bg-primary text-primary-foreground',
+                colors,
                 scrollable && cn('overflow-y-auto', maxHeight, 'scrollbar-styled'),
                 contentClassName
               )}
-              {...rest}
             >
-            {content}
+              {content}
             </TooltipPrimitive.Content>
           </TooltipPrimitive.Portal>
         </TooltipPrimitive.Root>

@@ -55,7 +55,7 @@ export const StaffSearchOptionsModal: React.FC<StaffSearchOptionsModalProps> = (
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => { if (!open) onClose(); }}>
-      <DialogContent onPointerDownOutside={(event) => event.preventDefault()} aria-describedby={undefined} className="bg-gray-900 rounded-lg shadow-lg w-full max-w-4xl overflow-hidden flex flex-col w-[calc(100%-1rem)] max-h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-1rem)] min-w-0 gap-0 p-0 [&>button]:text-gray-200">
+      <DialogContent overlayClassName="lg:bg-black/50" onPointerDownOutside={(event) => event.preventDefault()} aria-describedby={undefined} className="bg-gray-900 rounded-lg shadow-lg w-full max-w-4xl short-screen-form overflow-hidden flex flex-col w-[calc(100%-1rem)] max-h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-1rem)] lg:max-h-[90vh] min-w-0 gap-0 p-0 [&>button]:text-gray-200">
         {/* Header */}
         <div className="flex justify-between items-start shrink-0 gap-3 p-4 pr-16 sm:p-6 sm:pr-16 border-b border-gray-700">
           <div>
@@ -64,7 +64,7 @@ export const StaffSearchOptionsModal: React.FC<StaffSearchOptionsModalProps> = (
           </div>
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain scrollbar-styled p-4 sm:p-6">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
             {/* Left Column - Search Configuration */}
             <div className="space-y-6">
@@ -81,12 +81,12 @@ export const StaffSearchOptionsModal: React.FC<StaffSearchOptionsModalProps> = (
                   step="1"
                   value={options.numberOfCandidates}
                   onChange={(e) => setOptions(prev => ({ ...prev, numberOfCandidates: Number(e.target.value) }))}
-                  className="min-h-11 w-full cursor-pointer accent-green-500"
+                  className="max-lg:min-h-11 w-full cursor-pointer accent-green-500 lg:h-2 lg:appearance-none lg:rounded-lg lg:bg-gray-700 slider"
                 />
                 <input
                   type="number"
                   aria-label="Number of candidates precise value"
-                  className="mt-2 min-h-11 w-full rounded border border-gray-600 bg-gray-800 p-2 text-base text-white"
+                  className="mt-2 max-lg:min-h-11 w-full rounded border border-gray-600 bg-gray-800 p-2 text-base text-white lg:sr-only lg:focus:not-sr-only"
                   min={1}
                   max={10}
                   step={1}
@@ -117,12 +117,12 @@ export const StaffSearchOptionsModal: React.FC<StaffSearchOptionsModalProps> = (
                   step="0.1"
                   value={options.skillLevel}
                   onChange={(e) => setOptions(prev => ({ ...prev, skillLevel: Number(e.target.value) }))}
-                  className="min-h-11 w-full cursor-pointer accent-green-500"
+                  className="max-lg:min-h-11 w-full cursor-pointer accent-green-500 lg:h-2 lg:appearance-none lg:rounded-lg lg:bg-gray-700 slider"
                 />
                 <input
                   type="number"
                   aria-label="Minimum skill level precise value"
-                  className="mt-2 min-h-11 w-full rounded border border-gray-600 bg-gray-800 p-2 text-base text-white"
+                  className="mt-2 max-lg:min-h-11 w-full rounded border border-gray-600 bg-gray-800 p-2 text-base text-white lg:sr-only lg:focus:not-sr-only"
                   min={0.1}
                   max={1}
                   step={0.1}
@@ -148,7 +148,7 @@ export const StaffSearchOptionsModal: React.FC<StaffSearchOptionsModalProps> = (
                 <label className="block text-sm font-medium text-white mb-3">Broad Roles (optional)</label>
                 <div className="space-y-2 mb-6">
                   {(Object.keys(SPECIALIZED_ROLES) as SpecializedRole[]).map(role => (
-                    <label key={role} className="flex min-h-11 items-start cursor-pointer">
+                    <label key={role} className="flex max-lg:min-h-11 items-start cursor-pointer">
                       <input
                         type="checkbox"
                         checked={options.specializedRoles.includes(role)}
@@ -253,7 +253,7 @@ export const StaffSearchOptionsModal: React.FC<StaffSearchOptionsModalProps> = (
         </div>
 
         {/* Footer */}
-        <div className="shrink-0 flex flex-col sm:flex-row sm:justify-end gap-2 p-4 sm:p-6 border-t [&_button]:min-h-11 [&_button]:whitespace-normal border-gray-700">
+        <div className="shrink-0 flex flex-col sm:flex-row sm:justify-end gap-2 p-4 sm:p-6 border-t max-lg:[&_button]:min-h-11 [&_button]:whitespace-normal border-gray-700">
           <Button
             variant="outline"
             onClick={onClose}
@@ -263,7 +263,7 @@ export const StaffSearchOptionsModal: React.FC<StaffSearchOptionsModalProps> = (
           </Button>
           <Button
             onClick={handleSubmit}
-            className="min-h-11 h-auto w-full sm:w-auto whitespace-normal bg-green-600 hover:bg-green-700 text-white"
+            className="max-lg:min-h-11 max-lg:h-auto w-full sm:w-auto whitespace-normal bg-green-600 hover:bg-green-700 text-white"
           >
             Start Search ({formatNumber(searchWorkEstimate.cost, { currency: true })})
           </Button>

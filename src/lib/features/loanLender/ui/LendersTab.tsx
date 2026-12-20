@@ -104,7 +104,7 @@ export function LendersTab() {
         {/* Pagination controls */}
         <div className="flex items-center justify-end gap-2 text-sm">
           <button
-            className="min-h-11 px-3 py-2 border rounded disabled:opacity-50"
+            className="max-lg:min-h-11 px-3 py-2 border rounded disabled:opacity-50"
             disabled={page <= 1}
             onClick={() => setPage(p => Math.max(1, p - 1))}
           >
@@ -114,7 +114,7 @@ export function LendersTab() {
             Page {page} / {totalPages}
           </span>
           <button
-            className="min-h-11 px-3 py-2 border rounded disabled:opacity-50"
+            className="max-lg:min-h-11 px-3 py-2 border rounded disabled:opacity-50"
             disabled={page >= totalPages}
             onClick={() => setPage(p => Math.min(totalPages, p + 1))}
           >
@@ -130,7 +130,7 @@ export function LendersTab() {
           ] as const).map(([key, label]) => (
             <button key={key} type="button" onClick={() => handleSort(key)}
               aria-pressed={sortConfig?.key === key}
-              className="min-h-11 rounded border px-3 py-2 text-xs">
+              className="max-lg:min-h-11 rounded border px-3 py-2 text-xs">
               {label}{getSortIndicator(key)}
             </button>
           ))}

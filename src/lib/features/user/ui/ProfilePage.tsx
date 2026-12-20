@@ -227,7 +227,7 @@ export function Profile({ currentCompany, portfolio, onCompanySelected, onBackTo
   return (
     <div className="min-w-0 space-y-6 break-words">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 lg:flex-nowrap lg:gap-0">
         <div>
           <h2 className="text-2xl sm:text-3xl font-bold text-gray-800 flex items-center gap-2">
             <User className="h-6 w-6" />
@@ -245,7 +245,7 @@ export function Profile({ currentCompany, portfolio, onCompanySelected, onBackTo
           <div className="min-w-0 space-y-6 break-words">
             <Card>
               <CardHeader className="pb-2">
-                <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center justify-between gap-3 lg:flex-nowrap lg:gap-0">
                   <CardTitle>Profile</CardTitle>
                   <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
                     <DialogTrigger asChild>
@@ -262,7 +262,7 @@ export function Profile({ currentCompany, portfolio, onCompanySelected, onBackTo
                         </DialogDescription>
                       </DialogHeader>
                       <Tabs defaultValue="basic">
-                        <TabsList className="grid h-auto w-full grid-cols-2 [&_button]:min-h-11">
+                        <TabsList className="grid h-auto lg:h-9 w-full grid-cols-2 max-lg:[&_button]:min-h-11">
                           <TabsTrigger value="basic">Basic Info</TabsTrigger>
                           <TabsTrigger value="avatar">Avatar</TabsTrigger>
                         </TabsList>
@@ -307,7 +307,7 @@ export function Profile({ currentCompany, portfolio, onCompanySelected, onBackTo
                                   type="button"
                                   aria-pressed={selectedColor === color.id}
                                   key={color.id}
-                                  className={`${color.value} min-h-11 rounded-md border cursor-pointer flex items-center justify-center text-xs font-medium ${
+                                  className={`${color.value} max-lg:min-h-11 lg:h-8 rounded-md border cursor-pointer flex items-center justify-center text-xs font-medium ${
                                     selectedColor === color.id ? 'ring-2 ring-primary' : ''
                                   }`}
                                   onClick={() => setSelectedColor(color.id)}
@@ -447,7 +447,7 @@ export function Profile({ currentCompany, portfolio, onCompanySelected, onBackTo
 
           {/* Companies List */}
           <Card className="lg:col-span-2">
-            <CardHeader className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
+            <CardHeader className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center sm:gap-0">
               <div>
                 <CardTitle className="flex items-center gap-2">
                   <Building2 className="h-5 w-5" />
@@ -460,7 +460,7 @@ export function Profile({ currentCompany, portfolio, onCompanySelected, onBackTo
                   value={sortOption}
                   onValueChange={(value: any) => setSortOption(value)}
                 >
-                  <SelectTrigger aria-label="Sort companies" className="min-h-11 w-[160px] max-w-full">
+                  <SelectTrigger aria-label="Sort companies" className="max-lg:min-h-11 w-[160px] max-w-full">
                     <SelectValue placeholder="Sort by" />
                   </SelectTrigger>
                   <SelectContent>
@@ -482,7 +482,7 @@ export function Profile({ currentCompany, portfolio, onCompanySelected, onBackTo
                     variant="outline" 
                     onClick={handleRefresh}
                     disabled={isLoading}
-                    className="min-h-11 flex items-center gap-1"
+                    className="max-lg:min-h-11 flex items-center gap-1"
                   >
                     <RefreshCw className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />
                     Refresh

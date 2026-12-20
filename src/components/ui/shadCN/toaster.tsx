@@ -1,14 +1,17 @@
 import { useEffect, useState } from "react"
 import { Toast, ToastClose, ToastDescription, ToastProvider, ToastTitle, ToastViewport } from "./toast"
-import { getToasts } from "@/lib/utils/toast"
-import { Button } from "@/components/ui"
-import { Filter, Shield, VolumeX, BellOff } from "lucide-react"
-import { toast } from "@/lib/utils/toast"
+import { getToasts, toast } from "@/lib/utils/toast"
+import { Button } from "./button"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "./dropdown-menu"
+import { useIsMobile, useNeedsTouchDisclosure } from "@/hooks/use-mobile"
+import { Filter, Shield, VolumeX, BellOff, MoreVertical } from "lucide-react"
 import { getTailwindClasses } from "@/lib/utils/colorMapping"
 import { cn } from "@/lib/utils/utils"
 import { UnifiedTooltip } from "./tooltip"
 
 export function Toaster() {
+  const compact = useIsMobile()
+  const touch = useNeedsTouchDisclosure()
   const [toasts, setToasts] = useState(getToasts())
   
   // Update toasts when they change
@@ -76,6 +79,16 @@ export function Toaster() {
       {toasts.map(function ({ id, title, description, action, origin, userFriendlyOrigin, category, ...props }) {
         // Get category colors for styling using new system
         const classes = getTailwindClasses(category || '');
+        const filters = [
+          ...(origin ? [
+            { label: `Block notifications from ${userFriendlyOrigin || origin} (save to history)`, icon: Shield, run: () => handleBlockOrigin(origin, userFriendlyOrigin), color: 'hover:text-orange-600' },
+            { label: `Completely silence notifications from ${userFriendlyOrigin || origin} (no history)`, icon: VolumeX, run: () => handleBlockOriginFromHistory(origin, userFriendlyOrigin), color: 'hover:text-red-600' },
+          ] : []),
+          ...(category ? [
+            { label: `Block all ${category} notifications (save to history)`, icon: Filter, run: () => handleBlockCategory(category), color: 'hover:text-purple-600' },
+            { label: `Completely silence all ${category} notifications (no history)`, icon: BellOff, run: () => handleBlockCategoryFromHistory(category), color: 'hover:text-red-600' },
+          ] : []),
+        ];
         
         return (
           <Toast 
@@ -88,7 +101,7 @@ export function Toaster() {
               classes.text
             )}
           >
-            <div className="grid gap-1">
+            <div className="grid min-w-0 gap-1 break-words">
               {title && <ToastTitle>{title}</ToastTitle>}
               {description && (
                 <ToastDescription>{description}</ToastDescription>
@@ -96,75 +109,28 @@ export function Toaster() {
             </div>
             <div className="flex items-center gap-1">
               {action}
-              {origin && (
-                <>
-                  <UnifiedTooltip
-                    content={`Block notifications from ${userFriendlyOrigin || origin} (save to history)`}
-                    side="top"
-                    variant="panel"
-                    density="compact"
-                  >
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => handleBlockOrigin(origin, userFriendlyOrigin)}
-                      className="h-6 w-6 p-0 text-gray-500 hover:text-orange-600"
-                    >
-                      <Shield className="h-3 w-3" />
+              {filters.length > 0 && (compact || touch ? (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size="icon" className="size-11" aria-label="Notification filters">
+                      <MoreVertical />
                     </Button>
-                  </UnifiedTooltip>
-                  <UnifiedTooltip
-                    content={`Completely silence notifications from ${userFriendlyOrigin || origin} (no history)`}
-                    side="top"
-                    variant="panel"
-                    density="compact"
-                  >
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => handleBlockOriginFromHistory(origin, userFriendlyOrigin)}
-                      className="h-6 w-6 p-0 text-gray-500 hover:text-red-600"
-                    >
-                      <VolumeX className="h-3 w-3" />
-                    </Button>
-                  </UnifiedTooltip>
-                </>
-              )}
-              {category && (
-                <>
-                  <UnifiedTooltip
-                    content={`Block all ${category} notifications (save to history)`}
-                    side="top"
-                    variant="panel"
-                    density="compact"
-                  >
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => handleBlockCategory(category)}
-                      className="h-6 w-6 p-0 text-gray-500 hover:text-purple-600"
-                    >
-                      <Filter className="h-3 w-3" />
-                    </Button>
-                  </UnifiedTooltip>
-                  <UnifiedTooltip
-                    content={`Completely silence all ${category} notifications (no history)`}
-                    side="top"
-                    variant="panel"
-                    density="compact"
-                  >
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => handleBlockCategoryFromHistory(category)}
-                      className="h-6 w-6 p-0 text-gray-500 hover:text-red-600"
-                    >
-                      <BellOff className="h-3 w-3" />
-                    </Button>
-                  </UnifiedTooltip>
-                </>
-              )}
-              <ToastClose />
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="z-[101] w-64 max-w-[90vw]">
+                    {filters.map(({ label, run }) => (
+                      <DropdownMenuItem key={label} onSelect={run} className="min-h-11">{label}</DropdownMenuItem>
+                    ))}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              ) : filters.map(({ label, icon: Icon, run, color }) => (
+                <UnifiedTooltip key={label} content={label}>
+                  <Button variant="ghost" size="sm" onClick={run} aria-label={label}
+                    className={cn("size-6 p-0 text-gray-500", color)}>
+                    <Icon className="size-3" />
+                  </Button>
+                </UnifiedTooltip>
+              )))}
+              <ToastClose aria-label="Dismiss notification" className={compact || touch ? "flex size-10 items-center justify-center opacity-100" : undefined} />
             </div>
           </Toast>
         )

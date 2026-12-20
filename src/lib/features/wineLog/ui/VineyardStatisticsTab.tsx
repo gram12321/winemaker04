@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription, Badge } from
 import { Wine, TrendingUp, Award, BarChart3, MapPin, AlertTriangle } from 'lucide-react';
 import { getColorClass, formatNumber, formatPercent, getQualityCategory } from '@/lib/utils/utils';
 import { UnifiedTooltip } from '@/components/ui/shadCN/tooltip';
+import { useNeedsTouchDisclosure } from '@/hooks/use-mobile';
 import { calculateAllVineyardAnalytics } from '../services/wineLogService';
 
 interface VineyardStatisticsTabProps {
@@ -17,6 +18,7 @@ const VineyardStatisticsTab: React.FC<VineyardStatisticsTabProps> = ({
   vineyardGroups,
   allBatches
 }) => {
+  const needsTouchDisclosure = useNeedsTouchDisclosure();
   const analyticsByVineyard = React.useMemo(
     () => calculateAllVineyardAnalytics(vineyards, vineyardGroups, allBatches),
     [vineyards, vineyardGroups, allBatches],
@@ -33,9 +35,9 @@ const VineyardStatisticsTab: React.FC<VineyardStatisticsTabProps> = ({
         const analytics = analyticsByVineyard[vineyard.id];
 
         return (
-          <Card key={vineyard.id}>
+          <Card key={vineyard.id} className="min-w-0">
             <CardHeader>
-              <div className="flex flex-wrap justify-between items-start gap-2">
+              <div className="flex flex-wrap justify-between items-start gap-2 lg:flex-nowrap lg:gap-0">
                 <div>
                   <CardTitle className="text-lg">{vineyard.name}</CardTitle>
                   <CardDescription>{vineyard.region}, {vineyard.country}</CardDescription>
@@ -71,29 +73,29 @@ const VineyardStatisticsTab: React.FC<VineyardStatisticsTabProps> = ({
                   <MapPin className="h-3 w-3" /> Terroir Profile
                 </h4>
                 <div className="grid grid-cols-2 gap-2 text-xs text-gray-600">
-                  <div className="flex flex-wrap justify-between gap-2">
+                  <div className="flex flex-wrap justify-between gap-2 lg:flex-nowrap lg:gap-0">
                     <span className="text-gray-500">Soil:</span>
                     <span className="font-medium">{vineyard.soil.join(', ')}</span>
                   </div>
-                  <div className="flex flex-wrap justify-between gap-2">
+                  <div className="flex flex-wrap justify-between gap-2 lg:flex-nowrap lg:gap-0">
                     <span className="text-gray-500">Altitude:</span>
                     <span className="font-medium">{vineyard.altitude}m</span>
                   </div>
-                  <div className="flex flex-wrap justify-between gap-2">
+                  <div className="flex flex-wrap justify-between gap-2 lg:flex-nowrap lg:gap-0">
                     <span className="text-gray-500">Aspect:</span>
                     <span className="font-medium">{vineyard.aspect}</span>
                   </div>
-                  <div className="flex flex-wrap justify-between gap-2">
+                  <div className="flex flex-wrap justify-between gap-2 lg:flex-nowrap lg:gap-0">
                     <span className="text-gray-500">Vine Age:</span>
                     <span className="font-medium">{vineyard.vineAge || 0} years</span>
                   </div>
-                  <div className="flex flex-wrap justify-between gap-2">
+                  <div className="flex flex-wrap justify-between gap-2 lg:flex-nowrap lg:gap-0">
                     <span className="text-gray-500">Health:</span>
                     <span className={`font-medium ${getColorClass(vineyard.vineyardHealth)}`}>
                       {formatNumber(vineyard.vineyardHealth * 100, { smartDecimals: true })}%
                     </span>
                   </div>
-                  <div className="flex flex-wrap justify-between gap-2">
+                  <div className="flex flex-wrap justify-between gap-2 lg:flex-nowrap lg:gap-0">
                     <span className="text-gray-500">Prestige:</span>
                     <span className="font-medium">{formatNumber(vineyard.vineyardPrestige, { decimals: 1 })}</span>
                   </div>
@@ -110,7 +112,7 @@ const VineyardStatisticsTab: React.FC<VineyardStatisticsTabProps> = ({
                   {analytics.yearlyScores.length > 1 && (
                     <div className="mb-3">
                       <div className="text-xs text-gray-500 mb-1">Wine Score Evolution by Year</div>
-                      <div className="flex items-end gap-1 h-16">
+                      <div className="flex h-16 items-end gap-1 overflow-x-auto scrollbar-styled">
                         {analytics.yearlyScores.map((yearData, i) => {
                           const height = yearData.avgScore * 100;
                           const isFirst = i === 0;
@@ -119,6 +121,7 @@ const VineyardStatisticsTab: React.FC<VineyardStatisticsTabProps> = ({
                           return (
                             <UnifiedTooltip
                               key={yearData.year}
+                              showMobileHint={false}
                               content={
                                 <div className="text-xs">
                                   <div className="font-semibold">{yearData.year}</div>
@@ -132,7 +135,7 @@ const VineyardStatisticsTab: React.FC<VineyardStatisticsTabProps> = ({
                               variant="panel"
                               density="compact"
                             >
-                              <div className="flex-1 flex flex-col justify-end cursor-help">
+                              <div className="flex h-full min-w-6 flex-1 flex-col justify-end cursor-help">
                                 <div
                                   className={`w-full rounded-t transition-all ${
                                     isLast
@@ -151,10 +154,10 @@ const VineyardStatisticsTab: React.FC<VineyardStatisticsTabProps> = ({
                           );
                         })}
                       </div>
-                      <details className="mt-3 text-xs">
-                        <summary className="flex min-h-11 cursor-pointer items-center underline underline-offset-2">View yearly wine scores</summary>
+                      <details className={`mt-3 text-xs ${needsTouchDisclosure ? '' : 'lg:sr-only lg:focus-within:not-sr-only'}`}>
+                        <summary className="flex max-lg:min-h-11 cursor-pointer items-center underline underline-offset-2">View yearly wine scores</summary>
                         <dl className="space-y-2">
-                          {analytics.yearlyScores.map((yearData) => <div key={yearData.year} className="flex flex-wrap justify-between gap-2"><dt>{yearData.year}</dt><dd>{formatPercent(yearData.avgScore, 1, true)}</dd></div>)}
+                          {analytics.yearlyScores.map((yearData) => <div key={yearData.year} className="flex flex-wrap justify-between gap-2 lg:flex-nowrap lg:gap-0"><dt>{yearData.year}</dt><dd>{formatPercent(yearData.avgScore, 1, true)}</dd></div>)}
                         </dl>
                       </details>
                     </div>
@@ -231,7 +234,7 @@ const VineyardStatisticsTab: React.FC<VineyardStatisticsTabProps> = ({
                   </h4>
                   <div className="space-y-1.5">
                     {analytics.grapePerformance.map(grape => (
-                      <div key={grape.variety} className="flex flex-wrap justify-between items-center gap-2 text-xs">
+                      <div key={grape.variety} className="flex flex-wrap justify-between items-center gap-2 text-xs lg:flex-nowrap lg:gap-0">
                         <div className="flex items-center gap-2">
                           <span className="font-medium text-gray-700">{grape.variety}</span>
                           <span className="text-gray-400">({grape.vintages}x)</span>
@@ -330,7 +333,7 @@ const VineyardStatisticsTab: React.FC<VineyardStatisticsTabProps> = ({
                   <Award className="h-3 w-3" /> Best Production
                 </h4>
                 <div className="bg-gradient-to-r from-yellow-50 to-amber-50 border border-yellow-200 rounded-lg p-3">
-                  <div className="flex flex-wrap justify-between items-start gap-2">
+                  <div className="flex flex-wrap justify-between items-start gap-2 lg:flex-nowrap lg:gap-0">
                     <div>
                       <div className="font-medium text-gray-900">{analytics.bestWine.vintage} {analytics.bestWine.grape}</div>
                       <div className="text-xs text-gray-600 mt-0.5">{analytics.bestWine.quantity} bottles • {formatNumber(analytics.bestWine.estimatedPrice, { currency: true, decimals: 0 })}/btl</div>

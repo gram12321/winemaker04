@@ -551,7 +551,7 @@ const ContractsTab: React.FC<ContractsTabProps> = ({
         <span className="text-xs text-gray-600">Sort by</span>
         {contractColumns.map((column) => (
           <button key={String(column.key)} type="button" onClick={() => handleContractSort(column.key)}
-            className="min-h-11 rounded border border-gray-300 bg-white px-3 py-2 text-xs"
+            className="max-lg:min-h-11 rounded border border-gray-300 bg-white px-3 py-2 text-xs"
             aria-pressed={isContractColumnSorted(column.key)}>
             {column.label} {getContractSortIndicator(column.key)}
           </button>
@@ -710,14 +710,14 @@ const ContractsTab: React.FC<ContractsTabProps> = ({
                           <button
                             onClick={() => handleAcceptPresaleContract(contract.id)}
                             disabled={isLoading}
-                            className="min-h-11 px-3 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs rounded disabled:opacity-50"
+                            className="max-lg:min-h-11 px-3 py-2 lg:px-2 lg:py-1 bg-indigo-600 hover:bg-indigo-700 text-white text-xs rounded disabled:opacity-50"
                           >
                             Accept
                           </button>
                           <button
                             onClick={() => handleRejectContract(contract.id)}
                             disabled={isLoading}
-                            className="min-h-11 px-3 py-2 bg-red-600 hover:bg-red-700 text-white text-xs rounded disabled:opacity-50"
+                            className="max-lg:min-h-11 px-3 py-2 lg:px-2 lg:py-1 bg-red-600 hover:bg-red-700 text-white text-xs rounded disabled:opacity-50"
                           >
                             Reject
                           </button>
@@ -728,14 +728,14 @@ const ContractsTab: React.FC<ContractsTabProps> = ({
                           <button
                             onClick={() => handleAssignWine(contract)}
                             disabled={isLoading}
-                            className="min-h-11 px-3 py-2 bg-green-600 hover:bg-green-700 text-white text-xs rounded disabled:opacity-50"
+                            className="max-lg:min-h-11 px-3 py-2 lg:px-2 lg:py-1 bg-green-600 hover:bg-green-700 text-white text-xs rounded disabled:opacity-50"
                           >
                             Assign Wine
                           </button>
                           <button
                             onClick={() => handleRejectContract(contract.id)}
                             disabled={isLoading}
-                            className="min-h-11 px-3 py-2 bg-red-600 hover:bg-red-700 text-white text-xs rounded disabled:opacity-50"
+                            className="max-lg:min-h-11 px-3 py-2 lg:px-2 lg:py-1 bg-red-600 hover:bg-red-700 text-white text-xs rounded disabled:opacity-50"
                           >
                             Reject
                           </button>
@@ -796,14 +796,14 @@ const ContractsTab: React.FC<ContractsTabProps> = ({
                         <button
                           onClick={() => handleAcceptForwardContract(contract.id)}
                           disabled={isLoading}
-                          className="min-h-11 px-3 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs rounded disabled:opacity-50"
+                          className="max-lg:min-h-11 px-3 py-2 lg:px-2 lg:py-1 bg-indigo-600 hover:bg-indigo-700 text-white text-xs rounded disabled:opacity-50"
                         >
                           Accept
                         </button>
                         <button
                           onClick={() => handleRejectForwardContract(contract.id)}
                           disabled={isLoading}
-                          className="min-h-11 px-3 py-2 bg-red-600 hover:bg-red-700 text-white text-xs rounded disabled:opacity-50"
+                          className="max-lg:min-h-11 px-3 py-2 lg:px-2 lg:py-1 bg-red-600 hover:bg-red-700 text-white text-xs rounded disabled:opacity-50"
                         >
                           Reject
                         </button>
@@ -814,14 +814,14 @@ const ContractsTab: React.FC<ContractsTabProps> = ({
                         <button
                           onClick={() => handleAutoDeliverForwardContract(contract.id)}
                           disabled={isLoading}
-                          className="min-h-11 px-3 py-2 bg-green-600 hover:bg-green-700 text-white text-xs rounded disabled:opacity-50"
+                          className="max-lg:min-h-11 px-3 py-2 lg:px-2 lg:py-1 bg-green-600 hover:bg-green-700 text-white text-xs rounded disabled:opacity-50"
                         >
                           Auto Deliver
                         </button>
                         <button
                           onClick={() => handleRejectForwardContract(contract.id)}
                           disabled={isLoading}
-                          className="min-h-11 px-3 py-2 bg-red-600 hover:bg-red-700 text-white text-xs rounded disabled:opacity-50"
+                          className="max-lg:min-h-11 px-3 py-2 lg:px-2 lg:py-1 bg-red-600 hover:bg-red-700 text-white text-xs rounded disabled:opacity-50"
                         >
                           Cancel
                         </button>

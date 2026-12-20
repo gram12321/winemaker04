@@ -21,7 +21,6 @@ const StaffModal: React.FC<StaffModalProps> = ({ isOpen, onClose, staff, activit
   const returnFocusRef = useRef<HTMLElement | null>(null);
   const gameState = useGameState();
   const activities = useGameStateWithData(activityApi.reads.getAll, []);
-  const allStaffMembers = gameState.staff ?? [];
   const { activeAssignments, staffTaskCounts } = useMemo(() => {
     const counts = new Map<string, number>();
     const assignments: Activity[] = [];
@@ -46,10 +45,11 @@ const StaffModal: React.FC<StaffModalProps> = ({ isOpen, onClose, staff, activit
   const [assignmentPreviews, setAssignmentPreviews] = useState<Record<string, { teamWorkPerWeek: number; personalWorkPerWeek: number }>>({});
 
   useEffect(() => {
+    if (!isOpen || !staff || activeAssignments.length === 0) return;
     let cancelled = false;
     void Promise.all(activeAssignments.map(async activity => {
       const assignedIds = activity.params.assignedStaffIds || [];
-      const assignedStaff = allStaffMembers.filter(member => assignedIds.includes(member.id));
+      const assignedStaff = (gameState.staff ?? []).filter(member => assignedIds.includes(member.id));
       const context = await activityApi.work.getContext(activity, activities, gameState, assignedIds);
       const preview = activityApi.work.getPreview(activity, assignedStaff, context);
       return [activity.id, {
@@ -63,7 +63,7 @@ const StaffModal: React.FC<StaffModalProps> = ({ isOpen, onClose, staff, activit
       if (!cancelled) setAssignmentPreviews({});
     });
     return () => { cancelled = true; };
-  }, [activeAssignments, activities, allStaffMembers, gameState, staff?.id]);
+  }, [activeAssignments, activities, gameState, isOpen, staff?.id]);
 
   if (!isOpen || !staff) return null;
 
@@ -80,9 +80,9 @@ const StaffModal: React.FC<StaffModalProps> = ({ isOpen, onClose, staff, activit
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => { if (!open) onClose(); }}>
-      <DialogContent aria-describedby={undefined}
+      <DialogContent overlayClassName="lg:bg-black/50" aria-describedby={undefined}
         onOpenAutoFocus={() => { returnFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null; }}
-        onCloseAutoFocus={(event) => { event.preventDefault(); returnFocusRef.current?.focus(); }} className="bg-gray-900 text-white w-[calc(100vw-1rem)] max-w-3xl max-h-[calc(100dvh-1rem)] gap-0 p-0 overflow-hidden flex flex-col [&>button]:hidden">
+        onCloseAutoFocus={(event) => { event.preventDefault(); returnFocusRef.current?.focus(); }} className="bg-gray-900 text-white w-[calc(100vw-1rem)] max-w-3xl max-h-[calc(100dvh-1rem)] lg:max-h-[90vh] gap-0 p-0 short-screen-form overflow-hidden flex flex-col [&>button]:hidden">
         <div className="flex shrink-0 justify-between items-start gap-2 p-3 sm:p-6 border-b border-gray-700">
           <div>
             <DialogTitle className="text-xl font-bold text-white flex flex-wrap items-center gap-2">
@@ -95,7 +95,7 @@ const StaffModal: React.FC<StaffModalProps> = ({ isOpen, onClose, staff, activit
           </div>
           <button
             onClick={onClose}
-            aria-label="Close dialog" className="flex min-h-11 min-w-11 shrink-0 items-center justify-center text-gray-400 hover:text-white text-2xl leading-none"
+            aria-label="Close dialog" className="flex max-lg:min-h-11 max-lg:min-w-11 shrink-0 items-center justify-center text-gray-400 hover:text-white text-2xl leading-none"
           >
             ×
           </button>
@@ -119,8 +119,8 @@ const StaffModal: React.FC<StaffModalProps> = ({ isOpen, onClose, staff, activit
                     <div className="flex flex-wrap gap-1 mt-1">
                       {staff.specializedRoles.map(role => (
                         <div key={role} className="space-y-1">
-                          <Badge variant="secondary" className="text-xs bg-amber-600 text-white">{SPECIALIZED_ROLES[role].title}</Badge>
-                          <p className="text-xs text-gray-300">{SPECIALIZED_ROLES[role].description}</p>
+                          <Badge variant="secondary" className="text-xs bg-amber-600 text-white" title={SPECIALIZED_ROLES[role].description}>{SPECIALIZED_ROLES[role].title}</Badge>
+                          <p className="text-xs text-gray-300 lg:hidden">{SPECIALIZED_ROLES[role].description}</p>
                         </div>
                       ))}
                     </div>
@@ -146,15 +146,15 @@ const StaffModal: React.FC<StaffModalProps> = ({ isOpen, onClose, staff, activit
             <div className="bg-gray-800 rounded-lg p-4 border border-gray-700">
               <h3 className="font-semibold text-white mb-4">Compensation</h3>
               <div className="space-y-3">
-                <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 text-sm">
+                <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 md:flex-nowrap md:gap-0 text-sm">
                   <span className="text-gray-400">Weekly Wage:</span>
                   <span className={`font-medium ${getWageColorClass(staff.wage, 'weekly')}`}>{formatNumber(staff.wage, { currency: true })}</span>
                 </div>
-                <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 text-sm">
+                <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 md:flex-nowrap md:gap-0 text-sm">
                   <span className="text-gray-400">Seasonal Wage ({WEEKS_PER_SEASON} weeks):</span>
                   <span className={`font-medium ${getWageColorClass(staff.wage * WEEKS_PER_SEASON, 'seasonal')}`}>{formatNumber(staff.wage * WEEKS_PER_SEASON, { currency: true })}</span>
                 </div>
-                <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 text-sm">
+                <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 md:flex-nowrap md:gap-0 text-sm">
                   <span className="text-gray-400">Annual Wage ({WEEKS_PER_YEAR} weeks):</span>
                   <span className={`font-medium ${getWageColorClass(staff.wage * WEEKS_PER_YEAR, 'annual')}`}>{formatNumber(staff.wage * WEEKS_PER_YEAR, { currency: true })}</span>
                 </div>
@@ -357,14 +357,14 @@ const StaffModal: React.FC<StaffModalProps> = ({ isOpen, onClose, staff, activit
           <Button
             variant="outline"
             onClick={onClose}
-            className="min-h-11 bg-gray-700 text-white hover:bg-gray-600 border-gray-600"
+            className="max-lg:min-h-11 bg-gray-700 text-white hover:bg-gray-600 border-gray-600"
           >
             Close
           </Button>
           {onFire && (
             <Button
               onClick={handleFire}
-              className="min-h-11 bg-red-600 hover:bg-red-700 text-white"
+              className="max-lg:min-h-11 bg-red-600 hover:bg-red-700 text-white"
             >
               Fire Employee
             </Button>

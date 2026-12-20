@@ -58,7 +58,7 @@ export function FounderPanel() {
             {founders.map((founder) => (
               <div
                 key={founder.id}
-                className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between p-3 bg-amber-50"
+                className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-0 p-3 bg-amber-50"
               >
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
@@ -79,7 +79,7 @@ export function FounderPanel() {
                 <Button
                   onClick={() => handleBuyout(founder.id)}
                   disabled={buyingOut === founder.id}
-                  className="min-h-11 max-w-full whitespace-normal sm:ml-4 text-xs px-3 py-2 h-auto bg-white border border-gray-300 text-gray-700 hover:bg-red-50 hover:border-red-300 hover:text-red-700"
+                  className="max-lg:min-h-11 max-w-full whitespace-normal sm:ml-4 sm:whitespace-nowrap text-xs px-3 py-2 lg:py-1 h-auto bg-white border border-gray-300 text-gray-700 hover:bg-red-50 hover:border-red-300 hover:text-red-700"
                 >
                   {buyingOut === founder.id
                     ? 'Processing…'

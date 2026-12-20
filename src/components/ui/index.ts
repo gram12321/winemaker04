@@ -22,6 +22,7 @@ export * from './shadCN/dropdown-menu';
 // Component exports (wildcard exports)
 export * from './components/characteristicBar';
 export * from './components/ResponsiveComparisonTable';
+export * from './components/SearchRange';
 export * from './components/TasteBar';
 export * from './components/landValueModifierBar';
 export * from './components/StructureIndexBreakdown';

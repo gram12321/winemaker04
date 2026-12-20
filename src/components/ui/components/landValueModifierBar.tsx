@@ -267,7 +267,7 @@ export const LandValueModifierFactorBar: React.FC<LandValueModifierFactorBarProp
           density="compact"
           showMobileHint={true}
           mobileHintVariant="corner-dot"
-          triggerClassName="relative w-full h-5 bg-gray-200 rounded-full overflow-hidden cursor-help"
+          triggerClassName="w-full cursor-help"
         >
           <div className="relative w-full h-5 bg-gray-200 rounded-full overflow-hidden cursor-help">
                   {/* Background bar */}

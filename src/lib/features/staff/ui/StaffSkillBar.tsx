@@ -84,9 +84,9 @@ export const StaffSkillBar: React.FC<StaffSkillBarProps> = ({
           density="compact"
           showMobileHint={true}
           mobileHintVariant="corner-dot"
-          triggerClassName="flex min-h-11 w-full items-center"
+          triggerClassName="flex max-lg:min-h-11 w-full items-center"
         >
-          <div className="flex min-h-11 w-full items-center">
+          <div className="flex max-lg:min-h-11 w-full items-center">
           <div className={`relative w-full h-3 bg-gray-200 rounded-full overflow-hidden cursor-help ${isRelevant ? 'ring-2 ring-yellow-400' : ''}`}>
             <div
               className="absolute top-0 bottom-0"
